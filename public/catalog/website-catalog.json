@@ -1,0 +1,366 @@
+{
+ "categories": [
+  "Yumori Collection",
+  "Phone Charm",
+  "Keychain",
+  "Pin & Magnets",
+  "Miniature & Decor",
+  "Custom Creations"
+ ],
+ "products": [
+  {
+   "sku": "yumori-in-mushroom-charm",
+   "name": "Yumori in Mushroom Charm",
+   "category": "Yumori Collection",
+   "shortDescription": "The original Yumori, hugging a little star.",
+   "description": "No. 01 of the Yumori Family: the very first Yumori in its pink polka-dot mushroom cap, hugging a yellow star. A glossy clay charm sculpted and painted by hand.",
+   "shortDescriptionId": "Yumori pertama, memeluk bintang kecil.",
+   "descriptionId": "No. 01 Keluarga Yumori: Yumori pertama dengan topi jamur pink berbintik, memeluk bintang kuning. Charm clay mengilap yang dibentuk dan dicat dengan tangan.",
+   "price": 45000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Charm approx. 5 × 4.5 cm",
+   "addedAt": "2026-12-01",
+   "images": [
+    "/characters/yumori-mushroom.webp"
+   ]
+  },
+  {
+   "sku": "yumori-in-teacup-charm",
+   "name": "Yumori in Teacup Charm",
+   "category": "Yumori Collection",
+   "shortDescription": "Peeking out of a purple teacup.",
+   "description": "No. 02 of the Yumori Family: Yumori tucked into its favorite purple teacup, decorated with a star and a daisy. Perfect for tea lovers.",
+   "shortDescriptionId": "Mengintip dari cangkir teh ungu.",
+   "descriptionId": "No. 02 Keluarga Yumori: Yumori bersembunyi di cangkir teh ungu kesayangannya, dihiasi bintang dan bunga daisy. Cocok untuk pencinta teh.",
+   "price": 45000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Charm approx. 5 × 5 cm",
+   "addedAt": "2026-12-01",
+   "images": [
+    "/characters/yumori-teacup.webp"
+   ]
+  },
+  {
+   "sku": "yumori-with-strawberry-charm",
+   "name": "Yumori with Strawberry Charm",
+   "category": "Yumori Collection",
+   "shortDescription": "The Berry Keeper and its ripest strawberry.",
+   "description": "No. 03 of the Yumori Family: the Berry Keeper holding a big pink strawberry. Sweet, glossy and full of energy.",
+   "shortDescriptionId": "Si penjaga kebun dan stroberi terbaiknya.",
+   "descriptionId": "No. 03 Keluarga Yumori: si penjaga kebun stroberi memeluk stroberi pink besar. Manis, mengilap, dan penuh semangat.",
+   "price": 45000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Charm approx. 5 × 4 cm",
+   "addedAt": "2026-12-01",
+   "images": [
+    "/characters/yumori-strawberry.webp"
+   ]
+  },
+  {
+   "sku": "sleepy-yumori-charm",
+   "name": "Sleepy Yumori Charm",
+   "category": "Yumori Collection",
+   "shortDescription": "Napping on the fluffiest cloud.",
+   "description": "No. 04 of the Yumori Family: the Dream Keeper fast asleep on a fluffy cloud, holding two little stars. A calm little charm for dreamers.",
+   "shortDescriptionId": "Tertidur di awan paling empuk.",
+   "descriptionId": "No. 04 Keluarga Yumori: si penjaga mimpi terlelap di atas awan empuk sambil memeluk dua bintang kecil. Charm yang menenangkan untuk para pemimpi.",
+   "price": 45000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Charm approx. 5.5 × 5 cm",
+   "addedAt": "2026-12-01",
+   "images": [
+    "/characters/sleepy-yumori.webp"
+   ]
+  },
+  {
+   "sku": "yumori-in-cape-charm",
+   "name": "Yumori in Cape Charm",
+   "category": "Yumori Collection",
+   "shortDescription": "The Star Explorer in a purple cape.",
+   "description": "No. 05 of the Yumori Family: the Star Explorer in a purple hooded cape with a pink ribbon, holding a star to light the way home.",
+   "shortDescriptionId": "Si penjelajah bintang berjubah ungu.",
+   "descriptionId": "No. 05 Keluarga Yumori: si penjelajah bintang dengan jubah ungu bertudung dan pita pink, memegang bintang sebagai penunjuk jalan pulang.",
+   "price": 45000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Charm approx. 5.5 × 4.5 cm",
+   "addedAt": "2026-12-01",
+   "images": [
+    "/characters/yumori-cape.webp"
+   ]
+  },
+  {
+   "sku": "onigiri-friend-charm",
+   "name": "Onigiri Friend Charm",
+   "category": "Phone Charm",
+   "shortDescription": "A rice ball buddy with a tiny nori scarf.",
+   "description": "A plump little onigiri with a crisp nori wrap and rosy cheeks, ready to ride along on your keys.",
+   "shortDescriptionId": "Teman nasi kepal dengan syal nori mungil.",
+   "descriptionId": "Onigiri gembul dengan bungkus nori dan pipi merona, siap ikut ke mana pun bersama kuncimu.",
+   "price": 20000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish",
+   "size": "Charm approx. 4 × 3.5 cm",
+   "addedAt": "2026-12-05",
+   "images": [
+    "/catalog/products/Onigiri1.jpeg"
+   ]
+  },
+  {
+   "sku": "little-strawberry-charm",
+   "name": "Little Strawberry Charm",
+   "category": "Phone Charm",
+   "shortDescription": "A golden, crackly-top sweet bun.",
+   "description": "A sweet and adorable little strawberry phone charm, handcrafted from clay with lovely details and touch of love. Perfect for adding a cute little touch to your phone.",
+   "shortDescriptionId": "Roti manis keemasan dengan kulit renyah.",
+   "descriptionId": "Hiasan gantungan ponsel berbentuk stroberi mungil yang manis dan menggemaskan. Dibuat handmade dari clay dengan detail sederhana dan sentuhan penuh cinta, cocok untuk mempercantik ponselmu.",
+   "price": 20000,
+   "material": "Air-dry clay/polymer clay, Acrylic paint, Water-resistant glaze",
+   "size": "Approx. 3.5 cm wide",
+   "addedAt": "2026-11-30",
+   "images": [
+    "/catalog/products/Strawberry1.jpeg"
+   ]
+  },
+  {
+   "sku": "strawberry-shortcake-slice",
+   "name": "Strawberry Shortcake Slice",
+   "category": "Miniature & Decor",
+   "shortDescription": "Fluffy layers, cream and one perfect berry.",
+   "description": "A slice of Japanese strawberry shortcake with soft sponge layers, piped cream and a glossy strawberry on top. Looks good enough to eat — please don’t!",
+   "shortDescriptionId": "Lapisan lembut, krim, dan satu stroberi sempurna.",
+   "descriptionId": "Sepotong strawberry shortcake ala Jepang dengan lapisan bolu lembut, krim, dan stroberi mengilap di atasnya. Kelihatan enak sekali — tapi jangan dimakan, ya!",
+   "price": 20000,
+   "material": "Air-dry clay/polymer clay, Acrylic paint, UV resin",
+   "size": "Approx. 4 × 3 × 3.5 cm",
+   "addedAt": "2026-10-12",
+   "images": []
+  },
+  {
+   "sku": "apple-duo-keychain",
+   "name": "Apple Duo Keychain",
+   "category": "Keychain",
+   "shortDescription": "A tiny frog with the roundest cheeks.",
+   "description": "A cute handmade keychain featuring a whole apple and a matching apple slice. Crafted from clay with lovely details and cheerful colors.",
+   "shortDescriptionId": "Katak mungil dengan pipi paling bulat.",
+   "descriptionId": "Gantungan kunci handmade dengan kombinasi apel utuh dan irisan apel yang menggemaska. Dibuat dari clay dengan detail dan warna ceria.",
+   "price": 35000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Butterfly pin back",
+   "size": "Approx. 2.5 × 2.5 cm",
+   "addedAt": "2026-12-06",
+   "images": [
+    "/catalog/products/Apple1.jpeg"
+   ]
+  },
+  {
+   "sku": "buzzy-bee-keychain",
+   "name": "Buzzy Bee Keychain",
+   "category": "Keychain",
+   "shortDescription": "A desk buddy for slow, sleepy afternoons.",
+   "description": "A handmade keychain featuring an adorable little bee charm. Crafted from clay with sweet details and cheerful colors, perfect for your keys or favorite bag.",
+   "shortDescriptionId": "Teman meja untuk sore yang santai.",
+   "descriptionId": "Gantungan kunci handmade dengan charm lebah mungil yang menggemaskan. Dibuat dari clay dengan detail manis dan warna ceria, cocok untuk menemani kunci atau tas kesayanganmu.",
+   "price": 20000,
+   "material": "Air-dry clay, Acrylic paint, Water-resistant glaze",
+   "size": "Approx. 5 × 4 cm",
+   "addedAt": "2026-10-28",
+   "images": [
+    "/catalog/products/Bee1.jpeg"
+   ]
+  },
+  {
+   "sku": "daisy-brooch-pin",
+   "name": "Daisy Brooch Pin",
+   "category": "Keychain",
+   "shortDescription": "A smiling daisy that blooms all year.",
+   "description": "Soft petals, a butter-yellow center and a shy little smile. Pin it on a cardigan or a bag strap for a bit of garden wherever you go.",
+   "shortDescriptionId": "Bunga daisy tersenyum yang mekar sepanjang tahun.",
+   "descriptionId": "Kelopak lembut, tengah kuning butter, dan senyum malu-malu. Pasang di kardigan atau tali tas untuk membawa sedikit taman ke mana pun.",
+   "price": 30000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Butterfly pin back",
+   "size": "Approx. 3 cm wide",
+   "addedAt": "2026-11-08",
+   "images": []
+  },
+  {
+   "sku": "bloomy-duck-keychain",
+   "name": "Bloomy Duck Keychain",
+   "category": "Keychain",
+   "shortDescription": "An adorable duck wearing a sweet flower. Handcrafted from clay with charming details and touch of love.",
+   "description": "Duck with a flower hat. A very cute keychain made for you.",
+   "shortDescriptionId": "Bebek yang menggemaskan dengan bunga yang manis. Dibuat handmade dari clay dengan detail lucu dan sentuhan penuh cinta.",
+   "descriptionId": "Bebek dengan topi bunga. Gantungan kunci yang sangat lucu untukmu.",
+   "price": 50000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Butterfly pin back",
+   "size": "Approx. 3 × 2.5 cm",
+   "addedAt": "2026-09-22",
+   "images": [
+    "/catalog/products/Duck1.jpeg"
+   ]
+  },
+  {
+   "sku": "mochi-mushroom",
+   "name": "Mochi Mushroom Keychain",
+   "category": "Keychain",
+   "shortDescription": "Our sleepy mascot, ready to guard your keys.",
+   "description": "A tiny polka-dot mushroom with rosy cheeks and a satin-soft finish, sculpted by hand and finished with a little bow. Every cap is painted individually, so the dots on yours will be one of a kind.",
+   "shortDescriptionId": "Maskot kami yang siap menjaga kuncimu.",
+   "descriptionId": "Jamur mungil berbintik dengan pipi merona dan permukaan selembut satin, dibentuk dengan tangan dan diberi pita kecil. Setiap topinya dicat satu per satu, jadi bintik di milikmu pasti unik.",
+   "price": 45000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Charm approx. 4 × 3.5 cm",
+   "addedAt": "2026-08-02",
+   "images": []
+  },
+  {
+   "sku": "little-garden-phone-strap",
+   "name": "Little Garden Phone Strap",
+   "category": "Keychain",
+   "shortDescription": "Beaded strap with a hand-painted blossom.",
+   "description": "A beaded phone strap strung with pastel glass beads and finished with a clay blossom charm. Loops onto any phone case with a strap hole or the included tether card.",
+   "shortDescriptionId": "Strap manik dengan bunga lukis tangan.",
+   "descriptionId": "Strap HP dari manik kaca pastel dengan charm bunga clay. Bisa dipasang ke casing HP yang berlubang strap atau memakai kartu tether yang disertakan.",
+   "price": 30000,
+   "material": "Polymer clay blossom, Glass & acrylic beads, Nylon cord, Phone tether card",
+   "size": "Strap length approx. 16 cm",
+   "addedAt": "2026-07-01",
+   "images": []
+  },
+  {
+   "sku": "star-wish-phone-strap",
+   "name": "Star Wish Phone Strap",
+   "category": "Pin & Magnets",
+   "shortDescription": "Make a wish every time you pick up your phone.",
+   "description": "A soft butter-yellow star charm on a beaded strap. Lightweight and cheerful, it is the little lucky charm your phone has been missing.",
+   "shortDescriptionId": "Buat permohonan setiap kali memegang HP.",
+   "descriptionId": "Charm bintang kuning lembut pada strap manik. Ringan dan ceria — jimat keberuntungan kecil yang selama ini dibutuhkan HP-mu.",
+   "price": 30000,
+   "material": "Polymer clay star, Glass & acrylic beads, Nylon cord, Phone tether card",
+   "size": "Strap length approx. 15 cm",
+   "addedAt": "2026-11-02",
+   "images": []
+  },
+  {
+   "sku": "sleepy-yumori-miniature",
+   "name": "Sleepy Yumori Miniature",
+   "category": "Yumori Collection",
+   "shortDescription": "A little forest neighbour for your desk.",
+   "description": "A standing Yumori figure with a heavy little base, perfect for desks and shelves. Each one is shaped, baked and glazed by hand over three days.",
+   "shortDescriptionId": "Tetangga hutan mungil untuk mejamu.",
+   "descriptionId": "Figur jamur berdiri dengan dasar yang mantap, cocok untuk meja dan rak. Setiap figur dibentuk, dikeringkan dan di-glaze dengan tangan selama tiga hari.",
+   "price": 100000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish",
+   "size": "Approx. 6 cm tall",
+   "addedAt": "2026-03-12",
+   "images": [
+    "/catalog/products/Sleepy Yumori.jpeg",
+    "/catalog/products/Sleepy Yumori Back.jpeg"
+   ]
+  },
+  {
+   "sku": "blossom-trinket-dish",
+   "name": "Blossom Trinket Dish",
+   "category": "Keychain",
+   "shortDescription": "A soft spot for rings and tiny treasures.",
+   "description": "A hand-pressed trinket dish with a clay blossom resting on its rim. Glazed inside so it is easy to wipe clean — a lovely home for rings, earrings or hair clips.",
+   "shortDescriptionId": "Tempat manis untuk cincin dan harta mungil.",
+   "descriptionId": "Piring perhiasan buatan tangan dengan bunga clay di tepinya. Bagian dalamnya di-glaze agar mudah dibersihkan — rumah yang manis untuk cincin, anting, atau jepit rambut.",
+   "price": 95000,
+   "material": "Air-dry clay, Acrylic paint, Water-resistant glaze",
+   "size": "Approx. 10 cm diameter",
+   "addedAt": "2026-09-30",
+   "images": []
+  },
+  {
+   "sku": "mushroom-incense-dish",
+   "name": "Mushroom Incense Dish",
+   "category": "Keychain",
+   "shortDescription": "Calm evenings with a tiny forest friend.",
+   "description": "A small dish with a mushroom companion and a hidden hole for stick incense. Also adorable as a ring holder.",
+   "shortDescriptionId": "Sore yang tenang bersama teman hutan mungil.",
+   "descriptionId": "Piring kecil dengan teman jamur dan lubang tersembunyi untuk dupa batang. Lucu juga sebagai tempat cincin.",
+   "price": 99000,
+   "material": "Air-dry clay, Acrylic paint, Heat-resistant glaze",
+   "size": "Approx. 9 × 7 cm",
+   "addedAt": "2026-11-28",
+   "images": []
+  },
+  {
+   "sku": "cloud-ring-dish",
+   "name": "Cloud Ring Dish",
+   "category": "Miniature & Decor",
+   "shortDescription": "A cloud-shaped catch-all for your nightstand.",
+   "description": "A sleepy cloud perched on a glazed dish, made to hold the little things you take off at the end of the day.",
+   "shortDescriptionId": "Wadah berbentuk awan untuk meja samping tempat tidur.",
+   "descriptionId": "Awan mengantuk di atas piring ber-glaze, untuk menyimpan barang kecil yang kamu lepas di akhir hari.",
+   "price": 89000,
+   "material": "Air-dry clay, Acrylic paint, Water-resistant glaze",
+   "size": "Approx. 10 × 8 cm",
+   "addedAt": "2026-07-19",
+   "images": []
+  },
+  {
+   "sku": "custom-miniature-figure",
+   "name": "Custom Miniature/Figure",
+   "category": "Custom Creations",
+   "shortDescription": "Design your own miniature.",
+   "description": "Handmade clay miniatures created from your favorite characters, object, or references. Each detail is carefully sculpted to create a unique piece to collect or gift to someone special. This is a starting price; we confirm the final quote over WhatsApp before we begin.",
+   "shortDescriptionId": "Desain miniatur kesayangan kamu.",
+   "descriptionId": "Miniatur clay handmade yang dibuat khusus berdasarkan karakter, objek, atau referensi pilihanmu. Setiap detail dibentuk dengan teliti untuk menciptakan karya unik yang bisa kamu koleksi atau jadikan hadiah spesial. Ini harga mulai; harga akhir kami konfirmasi lewat WhatsApp sebelum mulai.",
+   "price": 150000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish",
+   "size": "Approx. 5–7 cm",
+   "addedAt": "2026-10-22",
+   "images": [
+    "/catalog/products/Custom Miniature.jpeg"
+   ]
+  },
+  {
+   "sku": "custom-keychain",
+   "name": "Custom Keychain Large",
+   "category": "Custom Creations",
+   "shortDescription": "Pick a motif, add a name — made just for you.",
+   "description": "A large handmade clay keychain customized to your liking. With more room for details and decorations, every creation becomes even more expressive. A thoughtful gift for friends and loved ones.",
+   "shortDescriptionId": "Pilih motif, tambah nama — khusus untukmu.",
+   "descriptionId": "Gantungan kunci clay berukuran besar dengan desain custom pilihanmu. Lebih banyak ruang untuk detail dan dekorasi, menjadikan setiap kreasi tampil lebih ekspresif. Hadiah manis untuk teman dan orang tersayang.",
+   "price": 60000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish, Gold-tone keyring",
+   "size": "Approx. 5 × 4 cm",
+   "addedAt": "2026-06-30",
+   "images": [
+    "/catalog/products/Custom Keychain Large1.jpeg"
+   ]
+  },
+  {
+   "sku": "custom-keychain-medium",
+   "name": "Custom Keychain Medium",
+   "category": "Custom Creations",
+   "shortDescription": "Bring your own drawing or OC to life.",
+   "description": "A medium sized handmade clay keychain that balances detail and practicality. Customized to your preferences, making every charm uniquely yours.",
+   "shortDescriptionId": "Wujudkan gambar atau karakter buatanmu.",
+   "descriptionId": "Gantungan kunci clay handmade berukuran sedang yang memadukan detail dan kepraktisan. Dibuat sesuai desain pilihanmu agar setiap charm terasa lebih personal.",
+   "price": 35000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish",
+   "size": "Approx. 5–8 cm",
+   "addedAt": "2026-09-05",
+   "images": [
+    "/catalog/products/Custom Keychain Medium2.jpeg"
+   ]
+  },
+  {
+   "sku": "custom-keychain-small",
+   "name": "Custom Keychain Small",
+   "category": "Custom Creations",
+   "shortDescription": "Bring your own drawing or OC to life.",
+   "description": "A tiny clay keychain with a simple and adorable design. Made just for you, perfect as a little everyday accessory.",
+   "shortDescriptionId": "Wujudkan gambar atau karakter buatanmu.",
+   "descriptionId": "Gantungan kunci clay mungil dengan desain sederhana dan menggemaskan. Dibuat khusus sesuai pilihanmu, cocok untuk aksesori kecil sehari-hari.",
+   "price": 20000,
+   "material": "Air-dry clay/polymer clay, Water-based acrylic paint, Glossy UV-resin finish",
+   "size": "Approx. 5–8 cm",
+   "addedAt": "2026-09-05",
+   "images": [
+    "/catalog/products/Custom Keychain Small.jpeg"
+   ]
+  }
+ ],
+ "source": "YUMORI CLAY website catalog snapshot, 2026-12-11"
+}
