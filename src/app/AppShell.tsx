@@ -1,4 +1,5 @@
-import { MoreHorizontal } from 'lucide-react'
+import { Lock, MoreHorizontal } from 'lucide-react'
+import { lockNow } from '../auth/auth'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Decor, Modal } from '../components/ui'
@@ -49,6 +50,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
+        <button type="button" onClick={lockNow} className="mx-3 mb-3 flex items-center gap-3 rounded-2xl px-3.5 py-2.5 font-display text-[0.92rem] text-ink-soft hover:bg-petal/50 hover:text-cocoa-deep">
+          <Lock className="size-[1.05rem] text-cocoa/60" strokeWidth={2.2} />Lock studio
+        </button>
         <div className="relative mx-4 mb-5 overflow-hidden rounded-3xl bg-lavender-light px-4 pb-3 pt-4">
           <span className="washi -top-1 left-6 bg-blush" />
           <p className="font-hand text-[1.15rem] leading-tight text-cocoa-deep">Little things, made with love.</p>
@@ -58,7 +62,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 border-b border-cocoa/10 bg-cream px-4 py-2.5 lg:hidden">
-        <Brand compact />
+        <div className="flex items-center justify-between gap-3">
+          <Brand compact />
+          <button type="button" onClick={lockNow} aria-label="Lock studio" title="Lock studio"
+            className="grid size-10 place-items-center rounded-full text-cocoa hover:bg-petal"><Lock className="size-5" /></button>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-[84rem] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9">{children}</main>

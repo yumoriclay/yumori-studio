@@ -14,6 +14,9 @@ interface BackupManifest {
   tables: Record<string, unknown[]>
 }
 
+/** Settings that belong to this device and never travel in a backup (the login). */
+export const DEVICE_ONLY_SETTINGS = ['auth']
+
 export type Progress = (label: string, done: number, total: number) => void
 
 export async function exportBackup(onProgress?: Progress, signal?: AbortSignal): Promise<Blob> {
@@ -28,7 +31,7 @@ export async function exportBackup(onProgress?: Progress, signal?: AbortSignal):
         if (thumb) files.push({ name: `thumbs/${t}/${r.id}`, data: thumb })
         return { ...rest, hasThumb: !!thumb }
       })
-    } else tables[t] = rows
+    } else tables[t] = t === 'settings' ? rows.filter((r: { key: string }) => !DEVICE_ONLY_SETTINGS.includes(r.key)) : rows
   }
   const mediaMeta: Omit<MediaRecord, 'blob' | 'thumb'>[] = []
   await db.media.each((m) => {
@@ -91,13 +94,17 @@ export async function restoreBackup(file: Blob, onProgress?: Progress): Promise<
   }
 
   await db.transaction('rw', BACKUP_TABLES.map((t) => db.table(t)), async () => {
+    // This device's login stays as it is, whatever the backup holds.
+    const keep = await db.settings.bulkGet(DEVICE_ONLY_SETTINGS)
     for (const t of BACKUP_TABLES) await db.table(t).clear()
     await db.media.bulkAdd(media)
     for (const t of BACKUP_TABLES) {
       if (t === 'media') continue
-      const rows = thumbRows.get(t) ?? manifest.tables[t]
+      let rows = thumbRows.get(t) ?? manifest.tables[t]
+      if (t === 'settings') rows = rows?.filter((r) => !DEVICE_ONLY_SETTINGS.includes((r as { key: string }).key))
       if (rows?.length) await db.table(t).bulkAdd(rows)
     }
+    for (const k of keep) if (k) await db.settings.put(k)
   })
 }
 

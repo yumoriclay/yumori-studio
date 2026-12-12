@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Archive, Camera, Download, ExternalLink, HardDrive, PackagePlus, RotateCcw, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { Archive, Camera, Download, ExternalLink, KeyRound, Lock, HardDrive, PackagePlus, RotateCcw, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useConfirm, useToast } from '../components/feedback'
 import { Button, Field, Modal, PageHeader, ProgressBar } from '../components/ui'
@@ -9,6 +9,7 @@ import { backupFileName, downloadBlob, exportBackup, inspectBackup, restoreBacku
 import { fetchCatalog, importCatalog } from '../lib/catalogImport'
 import { formatBytes } from '../lib/media'
 import { ensureBuiltInAssets } from '../lib/seed'
+import { PASSWORD_MIN, getAuth, lockNow, makeRecoveryCode, setAutoLock, updateAuth } from '../auth/auth'
 import { INSTAGRAM_REQUIREMENTS, INSTAGRAM_SOURCES, getInstagramConnector } from '../integrations/instagram'
 
 function Section({ id, icon, title, children, desc }: { id?: string; icon: ReactNode; title: string; desc?: string; children: ReactNode }) {
@@ -56,6 +57,7 @@ export default function Settings() {
             </Field>
           </div>
         </Section>
+        <LoginSection />
         <StorageSection />
         <BackupSection />
         <InstagramSection />
@@ -275,6 +277,79 @@ function InstagramSection() {
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.82rem]">
         {INSTAGRAM_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-cocoa hover:underline">{s.label} <ExternalLink className="size-3.5" /></a>)}
       </div>
+    </Section>
+  )
+}
+
+function LoginSection() {
+  const toast = useToast()
+  const auth = useLiveQuery(() => getAuth(), [])
+  const [edit, setEdit] = useState(false)
+  const [cur, setCur] = useState('')
+  const [user, setUser] = useState('')
+  const [pw, setPw] = useState('')
+  const [pw2, setPw2] = useState('')
+  const [newCode, setNewCode] = useState(false)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [shownCode, setShownCode] = useState<string | null>(null)
+  if (!auth) return null
+
+  const open = () => { setUser(auth.username); setCur(''); setPw(''); setPw2(''); setNewCode(false); setErr(''); setEdit(true) }
+  const save = async () => {
+    if (!user.trim()) return setErr('Choose a username.')
+    if (pw.length < PASSWORD_MIN) return setErr(`The new password needs at least ${PASSWORD_MIN} characters.`)
+    if (pw !== pw2) return setErr('The two new passwords are not the same.')
+    setBusy(true)
+    try {
+      const code = newCode ? makeRecoveryCode() : undefined
+      await updateAuth({ password: cur }, { username: user, password: pw, newRecoveryCode: code })
+      setEdit(false); toast('Login updated')
+      if (code) setShownCode(code)
+    } catch (e) { setErr((e as Error).message) } finally { setBusy(false) }
+  }
+
+  return (
+    <Section id="login" icon={<Lock className="size-5" />} title="Login & lock"
+      desc="The studio asks for your username and password every time it opens on this device.">
+      <div className="space-y-4">
+        <p className="text-[0.9rem]">Signed in as <b>{auth.username}</b></p>
+        <Field label="Lock automatically after" hint="Counts time without taps or typing, also while the app is in the background">
+          <select className="field" value={auth.autoLockMinutes} onChange={(e) => void setAutoLock(Number(e.target.value)).then(() => toast('Saved'))}>
+            {[[5, '5 minutes'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [0, 'Only when I close the app or lock it']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" icon={<KeyRound className="size-4" />} onClick={open}>Change username or password</Button>
+          <Button variant="ghost" icon={<Lock className="size-4" />} onClick={lockNow}>Lock now</Button>
+        </div>
+        <p className="text-[0.8rem] text-ink-soft">
+          This keeps other people who use this laptop or phone out of the studio. It does not encrypt the stored files, so a technical person with developer tools could still get to them — keep your device itself locked too.
+          Your login is not included in backups: on a new device you set up a login first, then restore your backup.
+        </p>
+      </div>
+      <Modal open={edit} onClose={() => setEdit(false)} title="Change login" size="sm"
+        footer={<><Button variant="ghost" onClick={() => setEdit(false)}>Cancel</Button><Button loading={busy} onClick={() => void save()}>Save</Button></>}>
+        <div className="space-y-3.5">
+          <Field label="Current password"><input className="field" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></Field>
+          <Field label="Username"><input className="field" autoComplete="username" autoCapitalize="none" value={user} onChange={(e) => setUser(e.target.value)} /></Field>
+          <Field label={`New password (at least ${PASSWORD_MIN} characters)`}><input className="field" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+          <Field label="Type the new password again"><input className="field" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>
+          <label className="flex items-start gap-2.5 text-[0.86rem]">
+            <input type="checkbox" className="mt-1 size-4" checked={newCode} onChange={(e) => setNewCode(e.target.checked)} />
+            Also make a new recovery code (the old one stops working)
+          </label>
+          {err && <p role="alert" className="rounded-2xl bg-petal px-3.5 py-2.5 text-[0.85rem] text-danger">{err}</p>}
+        </div>
+      </Modal>
+      <Modal open={!!shownCode} onClose={() => setShownCode(null)} title="Your new recovery code" size="sm"
+        footer={<>
+          <Button variant="outline" icon={<Download className="size-4" />} onClick={() => shownCode && downloadBlob(new Blob([`YUMORI STUDIO recovery code\n\n${shownCode}\n`], { type: 'text/plain' }), 'yumori-studio-recovery-code.txt')}>Save as file</Button>
+          <Button onClick={() => setShownCode(null)}>I saved it</Button>
+        </>}>
+        <p className="mb-3 text-[0.88rem] text-ink-soft">Keep it somewhere private. It is the only way back in if you forget your password.</p>
+        <p className="select-all rounded-2xl bg-butter-light px-4 py-3.5 text-center font-mono text-[1.1rem] font-semibold tracking-[0.12em] text-cocoa-deep">{shownCode}</p>
+      </Modal>
     </Section>
   )
 }

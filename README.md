@@ -187,6 +187,18 @@ loaded only when you open the video editor — never on the dashboard or in the 
 - **Performance**: every section except Home is lazy-loaded; the video engine loads only in the
   video editor (checked: the dashboard requests no video code).
 
+## Owner login
+
+- The studio opens with a sign-in screen. The first time, you choose a username and password and get
+  a **recovery code** (the only way to reset a forgotten password — there is no server to email you).
+- Only a salted PBKDF2-SHA-256 hash is stored (`src/auth/auth.ts`). Five wrong tries start a growing
+  wait (30 s, doubling, up to 15 min).
+- The studio locks when the tab/app is closed, on **Lock studio**, or after inactivity
+  (Settings → Login & lock; default 15 minutes). Editors save before locking.
+- The login belongs to the device and is not part of backups; restoring keeps the current login.
+- Limitation: this keeps other people using the same device out of the app; it does not encrypt
+  the data stored in the browser.
+
 ## Data safety rules (enforced in code)
 
 - Uploaded files are stored **byte-for-byte**; a separate small WebP preview is used for grids.

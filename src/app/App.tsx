@@ -5,6 +5,7 @@ import { Button, Decor } from '../components/ui'
 import { useCustomFonts } from '../hooks/useCustomFonts'
 import { seedIfNeeded } from '../lib/seed'
 import { AppShell } from './AppShell'
+import { AuthGate } from '../auth/AuthGate'
 import { useReminders } from '../content/useReminders'
 import Home from '../pages/Home'
 
@@ -58,6 +59,7 @@ export default function App() {
     )
   }
   return (
+    <AuthGate>
     <FeedbackProvider>
       <Reminders />
       <Suspense fallback={<Loading />}>
@@ -85,5 +87,6 @@ export default function App() {
         </Routes>
       </Suspense>
     </FeedbackProvider>
+    </AuthGate>
   )
 }
