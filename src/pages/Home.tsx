@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, Clapperboard, GalleryHorizontal, Heart, Image as ImageIcon, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
+import { ArrowRight, Clapperboard, Film, GalleryHorizontal, Heart, Image as ImageIcon, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Decor, MediaImage } from '../components/ui'
@@ -38,6 +38,7 @@ export default function Home() {
       assets: await db.assets.count(),
       favorites: await db.assets.filter((a) => a.favorite).limit(8).toArray(),
       designs: await db.designs.orderBy('updatedAt').reverse().toArray(),
+      videos: await db.videoProjects.count(),
       templatePrefs: await getTemplatePrefs(),
     }
   }, [])
@@ -80,18 +81,20 @@ export default function Home() {
       {/* Quick actions */}
       <section aria-labelledby="qa">
         <h2 id="qa" className="sr-only">Quick actions</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           <QuickAction to="/studio?format=feed-portrait" icon={<ImageIcon className="size-6" />} label="Create Feed Post" tone="bg-petal" />
           <QuickAction to="/studio?format=feed-portrait&kind=carousel" icon={<GalleryHorizontal className="size-6" />} label="Create Carousel" tone="bg-mint" />
           <QuickAction to="/studio?format=story" icon={<Smartphone className="size-6" />} label="Create Story" tone="bg-lavender-light" />
           <QuickAction to="/studio?format=reel-cover" icon={<Clapperboard className="size-6" />} label="Create Reel Cover" tone="bg-sky-light" />
+          <QuickAction to="/studio?tab=videos&new=video" icon={<Film className="size-6" />} label="Edit Video" tone="bg-peach-light" />
           <QuickAction to="/products?new=1" icon={<PackagePlus className="size-6" />} label="Add Product" tone="bg-butter-light" />
         </div>
       </section>
 
       {/* Stats — all from stored data */}
-      <section aria-label="Studio at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section aria-label="Studio at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         <Stat label="Designs created" value={data ? data.designs.length : null} decor="sparkle" />
+        <Stat label="Videos" value={data?.videos ?? null} decor="star" />
         <Stat label="Ready to publish" value={data ? data.designs.filter((d) => d.status === 'ready').length : null} decor="star" />
         <Stat label="Marked published" value={data ? data.designs.filter((d) => d.status === 'published').length : null} decor="flower" />
         <Stat label="Active products" value={data ? active.length : null} decor="mushroom" />

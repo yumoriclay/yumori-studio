@@ -20,8 +20,8 @@ copied from the website so both apps share one identity.
 | 1 | Foundation, navigation, Home dashboard, Product Library, Brand Assets, storage, backup | **Done** |
 | 2 | Template gallery, template designer, full creative editor, PNG/JPG export | **Done** |
 | 3 | Carousel, Story, Reel cover, Resize Design, template duplication | **Done** |
-| 4 | Video Studio (lazy-loaded), MP4 export | Next |
-| 5 | Caption Studio, Content Planner, Draft Gallery, campaigns | Planned |
+| 4 | Video Studio (lazy-loaded), MP4 export | **Done** |
+| 5 | Caption Studio, Content Planner, Draft Gallery, campaigns | Next |
 | 6 | Analytics, optional Instagram integration, final optimisation | Planned |
 
 Menu sections appear only when they work (`src/app/nav.ts` → `ready`), so there are no placeholder pages.
@@ -95,6 +95,43 @@ Menu sections appear only when they work (`src/app/nav.ts` → `ready`), so ther
   single images.
 - Applying a carousel template inside the editor replaces all slides (after confirming, undoable);
   a single template replaces only the current slide. Resize Design works on all slides at once.
+
+## What works now (Phase 4 — Video Studio)
+
+A deliberately simple editor for behind-the-scenes and product videos (Design Studio → *Videos*,
+or Home → *Edit Video*). Formats: Reel / Story 1080×1920, Feed 1080×1350 and 1080×1080.
+
+- **Clips**: add several videos, trim start/end, split at the playhead (`S`), reorder (drag on the
+  timeline or Earlier/Later), duplicate, remove, fill or fit the frame, clip volume.
+- **Speed**: 0.25× – 4× per clip.
+- **Animations** per clip, chosen separately for appear and disappear: fade, fade to white, zoom,
+  slide, blur, with adjustable length (or "use on every clip").
+- **YUMORI frames**: 8 frames (one window for the video) in the four collections, brand-styled,
+  with editable frame text and background colour.
+- **Stickers & text**: YUMORI decorations, your brand assets (logo, mascot…), text styles, each with
+  its own start/end time, animation (fade, pop, rise, wiggle), size, rotation, opacity; drag on the
+  preview to move.
+- **YUMORI sound effects**: 15 sounds (typing, mouse click, double click, camera shutter, squish,
+  tape, pop, sparkle, ding, chime, boing, ta-da, whoosh, swish up, magic). They are *generated in
+  code*, so there are no licence issues. Add at the playhead, drag on the timeline, set volume.
+- **Music**: upload your own track (only music you own or have a licence for); volume, start offset,
+  fade-out.
+- **Export MP4** (H.264 + AAC, 30 fps): Standard (6 Mbps) or High (12 Mbps), progress bar, *Stop
+  export*, clear error messages. Export history is kept on the project.
+- **Reel cover from this moment**: takes the current video picture into a Reel cover template.
+- Undo/redo, auto-save, backup/restore includes video projects; original files are never changed.
+
+**Technology.** Uses the browser's own WebCodecs through [Mediabunny](https://mediabunny.dev)
+(MPL-2.0, free, ~770 KB) instead of ffmpeg.wasm (~30 MB+, much slower). Where the browser can't
+encode AAC audio, a small WebAssembly AAC encoder (`@mediabunny/aac-encoder`) is loaded. Both are
+loaded only when you open the video editor — never on the dashboard or in the image editor.
+
+**Limitations**
+- Changing speed also changes the pitch of the clip's own sound.
+- No cross-dissolve *between* clips (each clip fades/zooms in and out on its own).
+- The finished MP4 is built in memory; keep videos short (Reels-length). Max 1 GB per imported file.
+- Needs a browser that can encode H.264 (recent Chrome, Edge, Safari 16.4+). Others get a clear message.
+- iPhone HEVC videos play only where the browser can decode them; otherwise the app says how to fix it.
 
 ## Data safety rules (enforced in code)
 

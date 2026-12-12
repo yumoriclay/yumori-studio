@@ -19,6 +19,8 @@ export interface MediaRecord {
   size: number
   width?: number
   height?: number
+  /** Videos and audio: length in seconds. */
+  duration?: number
   origin: 'upload' | 'builtin' | 'import'
   createdAt: number
 }

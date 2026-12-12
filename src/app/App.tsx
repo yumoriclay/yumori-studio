@@ -13,6 +13,7 @@ const BrandAssets = lazy(() => import('../pages/BrandAssets'))
 const Settings = lazy(() => import('../pages/Settings'))
 const DesignStudio = lazy(() => import('../pages/DesignStudio'))
 const DesignEditor = lazy(() => import('../pages/DesignEditor'))
+const VideoEditor = lazy(() => import('../pages/VideoEditor'))
 
 function Loading() {
   return (
@@ -52,6 +53,7 @@ export default function App() {
         <Routes>
           {/* The editor is full-screen, outside the app frame. */}
           <Route path="/studio/d/:id" element={<DesignEditor />} />
+          <Route path="/video/:id" element={<VideoEditor />} />
           <Route path="*" element={
             <AppShell>
               <Suspense fallback={<Loading />}>

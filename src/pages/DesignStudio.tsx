@@ -15,8 +15,9 @@ import { startDesign } from '../design/start'
 import { useBlobUrl, useTemplateThumb } from '../design/templateThumbs'
 import { COLLECTIONS, TEMPLATES, TEMPLATE_CATEGORIES, templateSlideCount, type TemplateDef } from '../design/templates'
 import type { CustomTemplate, Design, DesignStatus } from '../design/types'
+import { NewVideoDialog, VideoList } from '../video/ui/VideoList'
 
-type Tab = 'templates' | 'designs' | 'mine'
+type Tab = 'templates' | 'designs' | 'videos' | 'mine'
 type DesignFilter = 'all' | DesignStatus | 'favorites'
 const STATUS_LABEL: Record<DesignStatus, string> = { draft: 'Draft', ready: 'Ready', published: 'Published', archived: 'Archived' }
 const STATUS_STYLE: Record<DesignStatus, string> = { draft: 'bg-cream text-ink-soft', ready: 'bg-mint text-[#41633a]', published: 'bg-sky text-[#3c5f7d]', archived: 'bg-lavender-light text-[#6f5fa6]' }
@@ -31,6 +32,7 @@ export default function DesignStudio() {
   const toast = useToast()
   const [blank, setBlank] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [newVideo, setNewVideo] = useState(() => params.get('new') === 'video')
 
   async function start(o: Parameters<typeof startDesign>[0], mode: 'quick' | 'full' = 'full') {
     setBusy(true)
@@ -49,14 +51,16 @@ export default function DesignStudio() {
         subtitle="Start from a YUMORI template or a blank canvas. Everything saves automatically on this device."
         actions={<Button icon={<FilePlus2 className="size-4" />} onClick={() => setBlank(true)}>Blank design</Button>} />
       <div role="tablist" aria-label="Design Studio sections" className="mb-5 inline-flex max-w-full overflow-x-auto rounded-full bg-paper p-1 shadow-soft ring-1 ring-cocoa/10">
-        {([['templates', 'Templates'], ['designs', 'My designs'], ['mine', 'My templates']] as [Tab, string][]).map(([id, label]) => (
+        {([['templates', 'Templates'], ['designs', 'My designs'], ['videos', 'Videos'], ['mine', 'My templates']] as [Tab, string][]).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`shrink-0 rounded-full px-4 py-2 font-display text-[0.9rem] transition ${tab === id ? 'bg-cocoa text-white shadow-stamp' : 'text-cocoa-deep hover:bg-petal/70'}`}>{label}</button>
         ))}
       </div>
       {tab === 'templates' && <TemplateGallery start={start} busy={busy} />}
       {tab === 'designs' && <MyDesigns onBlank={() => setBlank(true)} onTemplates={() => setTab('templates')} />}
+      {tab === 'videos' && <VideoList onNew={() => setNewVideo(true)} />}
       {tab === 'mine' && <MyTemplates start={start} onTemplates={() => setTab('templates')} />}
+      <NewVideoDialog open={newVideo} onClose={() => setNewVideo(false)} />
       <BlankDialog key={blank ? 'open' : 'closed'} open={blank} onClose={() => setBlank(false)} busy={busy} initial={params.get('format')} initialSlides={params.get('kind') === 'carousel' ? 5 : 1}
         onCreate={(t, slides) => start({ formatId: t.formatId, width: t.width, height: t.height, slides, name: `${getFormat(t.formatId)?.label ?? 'Custom'} ${slides > 1 ? 'carousel' : 'design'}` })} />
     </>

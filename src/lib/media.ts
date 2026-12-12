@@ -100,7 +100,14 @@ export async function isMediaReferenced(id: ID): Promise<boolean> {
     })
     if (used) return true
   }
-  return false
+  // Video projects: clips, music and any images in frames or overlays.
+  await db.videoProjects.each((v) => {
+    if (used) return
+    if (v.clips.some((c) => c.mediaId === id) || v.music?.mediaId === id) used = true
+    else if (v.overlays.some((o) => o.el.type === 'image' && o.el.mediaId === id)) used = true
+    else if (v.frame.page && pagesMediaIds([v.frame.page]).has(id)) used = true
+  })
+  return used
 }
 
 export function pagesMediaIds(pages: Page[]): Set<ID> {
