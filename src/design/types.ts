@@ -105,6 +105,8 @@ export interface TextEl extends ElBase {
   bg?: { paint: Paint; padX: number; padY: number; radius: number }
   /** Auto-filled from the Product Library. `overridden` once the user edits it. */
   binding?: TextBinding
+  /** Carousel page number ("2 / 5"): kept up to date when slides are added, moved or removed. */
+  slideNumber?: boolean
   overridden?: boolean
   /** Template placeholder hint shown in Quick Edit. */
   label?: string

@@ -162,3 +162,21 @@ export function resizePage(page: Page, fromW: number, fromH: number, toW: number
     background: page.background.kind === 'pattern' ? { ...page.background, size: page.background.size * s } : page.background,
   }
 }
+
+/**
+ * Updates "n / total" page numbers on carousel slides after slides were added,
+ * moved or removed. Numbers the user rewrote into something else are left alone.
+ * Unchanged pages keep their identity.
+ */
+export function renumberSlides(pages: Page[]): Page[] {
+  return pages.map((p, i) => {
+    const label = `${i + 1} / ${pages.length}`
+    let changed = false
+    const elements = p.elements.map((e) => {
+      if (e.type !== 'text' || !e.slideNumber || e.text === label || !/^\s*\d+\s*\/\s*\d+\s*$/.test(e.text)) return e
+      changed = true
+      return { ...e, text: label }
+    })
+    return changed ? { ...p, elements } : p
+  })
+}

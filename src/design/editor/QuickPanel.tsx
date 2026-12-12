@@ -1,11 +1,8 @@
 import { Download, Eye, ImagePlus, LayoutTemplate, RotateCw } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Button, MediaImage, Modal } from '../../components/ui'
+import { Button, MediaImage } from '../../components/ui'
 import type { ID } from '../../db/types'
-import { getFormat, gridCropRect } from '../formats'
-import { renderToCanvas } from '../render'
 import { getTemplate } from '../templates'
-import type { Design, DesignElement, ImageEl, PhotoFit, TextEl } from '../types'
+import type { DesignElement, ImageEl, PhotoFit, TextEl } from '../types'
 import { typeIntoSlot } from './actions'
 import { Segmented, Slider } from './controls'
 import { ProductLink } from './ProductLink'
@@ -96,40 +93,5 @@ export function QuickPanel({ ed, onChangeTemplate, onPickPhoto, onPreview, onExp
         </div>
       </Step>
     </div>
-  )
-}
-
-/** Full-size preview, plus how it crops on the profile grid. */
-export function PreviewDialog({ open, onClose, design, pageIndex }: { open: boolean; onClose: () => void; design: Design; pageIndex: number }) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    if (!open) return
-    let alive = true, made: string | null = null
-    renderToCanvas(design.pages[pageIndex], design.width, design.height, { placeholders: false, maxSide: 1400 }).then((c) => c.toBlob((b) => {
-      if (!b || !alive) return
-      made = URL.createObjectURL(b)
-      setUrl(made)
-    }, 'image/png'))
-    return () => { alive = false; if (made) URL.revokeObjectURL(made); setUrl(null) }
-  }, [open, design, pageIndex])
-  const fmt = getFormat(design.formatId)
-  const crop = fmt?.gridCrop ? gridCropRect(design.width, design.height, fmt.gridCrop) : null
-  return (
-    <Modal open={open} onClose={onClose} title="Preview" size="lg">
-      <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-center">
-        <figure className="w-full max-w-sm">
-          {url ? <img src={url} alt="Design preview" className="w-full rounded-xl shadow-soft" /> : <div className="skeleton rounded-xl" style={{ aspectRatio: `${design.width}/${design.height}` }} />}
-          <figcaption className="mt-2 text-center text-[0.78rem] text-ink-soft">In the feed · {design.width}×{design.height}</figcaption>
-        </figure>
-        {crop && url && (
-          <figure className="w-40">
-            <div className="overflow-hidden rounded-md shadow-soft" style={{ aspectRatio: `${crop.w}/${crop.h}` }}>
-              <img src={url} alt="" className="max-w-none" style={{ width: `${(design.width / crop.w) * 100}%`, marginLeft: `${-(crop.x / crop.w) * 100}%`, marginTop: `${-(crop.y / crop.w) * 100}%` }} />
-            </div>
-            <figcaption className="mt-2 text-center text-[0.78rem] text-ink-soft">On your profile grid</figcaption>
-          </figure>
-        )}
-      </div>
-    </Modal>
   )
 }

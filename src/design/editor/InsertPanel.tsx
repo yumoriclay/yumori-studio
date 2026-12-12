@@ -14,7 +14,7 @@ import { pagesFromTemplate, reflowText } from '../store'
 import { useTemplateThumb } from '../templateThumbs'
 import { COLLECTIONS, TEMPLATES, TEMPLATE_CATEGORIES, type TemplateDef } from '../templates'
 import type { Background, ColorRole, MaskShape, ShapeKind, TextBinding, TextEl } from '../types'
-import { addElement } from './actions'
+import { addElement, MAX_SLIDES } from './actions'
 import { ColorPicker, Row, Section, Segmented, Slider } from './controls'
 import { PhotoSources, type PickedPhoto } from './PhotoSources'
 import { ProductLink } from './ProductLink'
@@ -71,17 +71,27 @@ function TemplatesTab({ ed, style }: { ed: Editor; style?: BrandStyle }) {
   const [q, setQ] = useState('')
   const [col, setCol] = useState<string>('all')
   const nq = normalize(q.trim())
+  // Templates made for this format first, then ones that will be resized.
   const list = useMemo(() => TEMPLATES.filter((t) => (col === 'all' || t.collection === col) &&
-    (!nq || normalize(`${t.name} ${t.category} ${t.tags?.join(' ') ?? ''}`).includes(nq))), [nq, col])
+    (!nq || normalize(`${t.name} ${t.category} ${t.kind ?? ''} ${t.tags?.join(' ') ?? ''}`).includes(nq)))
+    .sort((a, b) => Number(b.formats.includes(d.formatId)) - Number(a.formats.includes(d.formatId))), [nq, col, d.formatId])
   const thumbFormat = d.formatId === 'custom' ? 'feed-portrait' : d.formatId
 
   async function apply(t: TemplateDef) {
-    const hasContent = (ed.page?.elements.length ?? 0) > 0
-    if (hasContent && !(await confirm({ title: `Use “${t.name}” on this page?`, message: 'The current page is replaced with the template. You can undo this (Ctrl+Z).', confirmLabel: 'Replace page' }))) return
+    const carousel = t.kind === 'carousel'
+    const hasContent = carousel ? d.pages.some((p) => p.elements.length) : (ed.page?.elements.length ?? 0) > 0
+    if (hasContent && !(await confirm(carousel
+      ? { title: `Use the “${t.name}” carousel?`, message: `All ${d.pages.length} slide${d.pages.length > 1 ? 's' : ''} of this design are replaced with the template's slides. You can undo this (Ctrl+Z).`, confirmLabel: 'Replace slides' }
+      : { title: `Use “${t.name}” on this ${d.pages.length > 1 ? 'slide' : 'page'}?`, message: 'It is replaced with the template. You can undo this (Ctrl+Z).', confirmLabel: 'Replace' }))) return
     const built = await pagesFromTemplate(t, d.formatId === 'custom' ? t.formats[0] : d.formatId, style)
-    let page = built.pages[0]
-    if (built.width !== d.width || built.height !== d.height) page = resizePage(page, built.width, built.height, d.width, d.height, getFormat(d.formatId)?.safe)
-    ed.updatePage((p) => ({ ...page, id: p.id }))
+    let pages = built.pages
+    if (built.width !== d.width || built.height !== d.height) pages = pages.map((p) => resizePage(p, built.width, built.height, d.width, d.height, getFormat(d.formatId)?.safe))
+    if (carousel) {
+      ed.updateDoc((doc) => ({ ...doc, pages: pages.slice(0, MAX_SLIDES) }))
+      ed.setPageIndex(0)
+    } else {
+      ed.updatePage((p) => ({ ...pages[0], id: p.id }))
+    }
     if (!d.templateId) ed.setMeta({ templateId: t.id })
     ed.setSelection([])
     toast(`Template “${t.name}” applied`)

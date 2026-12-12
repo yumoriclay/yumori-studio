@@ -1,6 +1,6 @@
 import { uid } from '../../db/db'
 import type { ID } from '../../db/types'
-import { elementBounds, unionBounds } from '../elements'
+import { clonePage, elementBounds, renumberSlides, unionBounds } from '../elements'
 import { fitTextToHeight, textHeight } from '../render'
 import type { DesignElement, Page, TextEl } from '../types'
 import type { Editor } from './useDesignEditor'
@@ -147,4 +147,46 @@ export function typeIntoSlot(ed: Editor, id: ID, text: string) {
     const n = fitTextToHeight({ ...e, text, size: fitSize, letterSpacing: e.letterSpacing * (fitSize / e.size), fitH, fitSize, ...(e.binding ? { overridden: true } : {}) }, fitH)
     return { ...n, y: e.y + (e.h - n.h) / 2 }
   })
+}
+
+/* ───────────── Slides (carousel pages) ───────────── */
+
+/** Instagram allows up to 20 slides in a carousel. */
+export const MAX_SLIDES = 20
+
+export function addSlide(ed: Editor, after: number, page?: Page) {
+  const d = ed.design
+  if (!d || d.pages.length >= MAX_SLIDES) return false
+  const bg = d.pages[after]?.background ?? d.pages[0].background
+  const p = page ?? { id: uid(), background: structuredClone(bg), elements: [] }
+  ed.updateDoc((doc) => ({ ...doc, pages: renumberSlides([...doc.pages.slice(0, after + 1), p, ...doc.pages.slice(after + 1)]) }))
+  ed.setPageIndex(after + 1)
+  ed.setSelection([])
+  return true
+}
+
+export function duplicateSlide(ed: Editor, i: number) {
+  const d = ed.design
+  if (!d) return false
+  return addSlide(ed, i, clonePage(d.pages[i]))
+}
+
+export function deleteSlide(ed: Editor, i: number) {
+  const d = ed.design
+  if (!d || d.pages.length <= 1) return
+  ed.updateDoc((doc) => ({ ...doc, pages: renumberSlides(doc.pages.filter((_, j) => j !== i)) }))
+  ed.setPageIndex(Math.max(0, Math.min(i, d.pages.length - 2)))
+  ed.setSelection([])
+}
+
+export function moveSlide(ed: Editor, from: number, to: number) {
+  const d = ed.design
+  if (!d || from === to || to < 0 || to >= d.pages.length) return
+  ed.updateDoc((doc) => {
+    const pages = [...doc.pages]
+    const [p] = pages.splice(from, 1)
+    pages.splice(to, 0, p)
+    return { ...doc, pages: renumberSlides(pages) }
+  })
+  ed.setPageIndex(to)
 }

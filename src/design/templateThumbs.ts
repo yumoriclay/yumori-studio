@@ -15,14 +15,14 @@ function key(t: TemplateDef, formatId: string, style?: BrandStyle) {
   return `${t.id}|${formatId}|${style?.id ?? '-'}:${style?.updatedAt ?? 0}`
 }
 
-export function templateThumb(t: TemplateDef, formatId: string, style?: BrandStyle, maxSide = 420): Promise<string | null> {
-  const k = `${key(t, formatId, style)}|${maxSide}`
+export function templateThumb(t: TemplateDef, formatId: string, style?: BrandStyle, maxSide = 420, page = 0): Promise<string | null> {
+  const k = `${key(t, formatId, style)}|${maxSide}|${page}`
   let p = cache.get(k)
   if (!p) {
     p = (queue = queue.then(async () => {
       try {
         const { pages, width, height } = await pagesFromTemplate(t, formatId, style)
-        const blob = await renderThumb(pages[0], width, height, maxSide)
+        const blob = await renderThumb(pages[Math.min(page, pages.length - 1)], width, height, maxSide)
         return URL.createObjectURL(blob)
       } catch {
         return null
@@ -33,15 +33,15 @@ export function templateThumb(t: TemplateDef, formatId: string, style?: BrandSty
   return p
 }
 
-export function useTemplateThumb(t: TemplateDef | null | undefined, formatId: string, style?: BrandStyle, maxSide = 420) {
+export function useTemplateThumb(t: TemplateDef | null | undefined, formatId: string, style?: BrandStyle, maxSide = 420, page = 0) {
   const [url, setUrl] = useState<string | null | undefined>(undefined)
   useEffect(() => {
     if (!t) return
     let alive = true
     setUrl(undefined)
-    templateThumb(t, formatId, style, maxSide).then((u) => alive && setUrl(u))
+    templateThumb(t, formatId, style, maxSide, page).then((u) => alive && setUrl(u))
     return () => { alive = false }
-  }, [t, formatId, style, maxSide])
+  }, [t, formatId, style, maxSide, page])
   return url
 }
 

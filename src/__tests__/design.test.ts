@@ -6,12 +6,15 @@ import { exportBackup, restoreBackup } from '../lib/backup'
 import { isMediaReferenced } from '../lib/media'
 import { emptyProduct } from '../lib/products'
 import { applyBrand, resolveColor } from '../design/brand'
-import { newImage, newShape, newText, resizePage } from '../design/elements'
-import { exportScales, safeFileName } from '../design/editor/ExportDialog'
+import { newImage, newShape, newText, renumberSlides, resizePage } from '../design/elements'
+import { exportScales, safeFileName, slideFileName } from '../design/editor/ExportDialog'
+import { addSlide, deleteSlide, duplicateSlide, MAX_SLIDES, moveSlide } from '../design/editor/actions'
+import type { Editor } from '../design/editor/useDesignEditor'
 import { getFormat } from '../design/formats'
 import { fitTextToHeight } from '../design/render'
-import { deleteDesign, fillFromProduct, productChanges, productValues } from '../design/store'
-import { TEMPLATES, TEMPLATE_CATEGORIES, COLLECTIONS } from '../design/templates'
+import { deleteDesign, fillFromProduct, pagesFromTemplate, productChanges, productValues } from '../design/store'
+import { TEMPLATES, TEMPLATE_CATEGORIES, COLLECTIONS, templatePages, templateSlideCount } from '../design/templates'
+import { startDesign } from '../design/start'
 import type { Design, Page, TextEl } from '../design/types'
 
 /** Minimal canvas text measurement for Node: every glyph is half the font size wide. */
@@ -41,10 +44,79 @@ describe('template library', () => {
   })
   it('builds every template with at least one photo slot or text', () => {
     for (const t of TEMPLATES) {
-      const p = t.build()
-      expect(p.elements.length, t.id).toBeGreaterThan(2)
-      expect(p.elements.some((e) => e.type === 'text'), t.id).toBe(true)
+      for (const p of templatePages(t)) {
+        expect(p.elements.length, t.id).toBeGreaterThan(1)
+        expect(p.elements.some((e) => e.type === 'text' || e.type === 'image'), t.id).toBe(true)
+      }
     }
+  })
+})
+
+describe('stories, reel covers & carousels', () => {
+  it('keeps the text of vertical templates clear of Instagram\'s buttons', () => {
+    const outside: string[] = []
+    for (const t of TEMPLATES.filter((t) => t.formats[0] === 'story' || t.formats[0] === 'reel-cover')) {
+      const safe = getFormat(t.formats[0])!.safe!
+      for (const e of templatePages(t)[0].elements) {
+        if (e.type !== 'text') continue
+        if (e.y < safe.top - 8 || e.y + e.h > 1920 - safe.bottom + 8 || e.x < safe.left - 8 || e.x + e.w > 1080 - safe.right + 8)
+          outside.push(`${t.id} “${e.text.slice(0, 20)}” x${e.x} y${e.y} w${e.w} h${Math.round(e.h)}`)
+      }
+    }
+    expect(outside).toEqual([])
+  })
+  it('builds every slide of a carousel template, in the chosen format', async () => {
+    const carousels = TEMPLATES.filter((t) => t.kind === 'carousel')
+    expect(carousels.length).toBeGreaterThanOrEqual(5)
+    for (const t of carousels) {
+      const n = templateSlideCount(t)
+      expect(n, t.id).toBeGreaterThanOrEqual(3)
+      expect(n, t.id).toBeLessThanOrEqual(MAX_SLIDES)
+      const built = await pagesFromTemplate(t, 'feed-square')
+      expect([built.pages.length, built.width, built.height]).toEqual([n, 1080, 1080])
+      expect(new Set(built.pages.map((p) => p.id)).size).toBe(n)
+    }
+  })
+  it('starts blank carousels with the requested number of slides (max 20)', async () => {
+    const a = await db.designs.get(await startDesign({ formatId: 'feed-portrait', slides: 6 }))
+    const b = await db.designs.get(await startDesign({ formatId: 'feed-portrait', slides: 99 }))
+    expect(a!.pages.length).toBe(6)
+    expect(b!.pages.length).toBe(20)
+  })
+  it('adds, duplicates, reorders and deletes slides', () => {
+    let doc = { pages: [page([]), page([newText({ text: 'two', x: 0, y: 0, w: 100 })])] } as unknown as Design
+    let index = 0
+    const ed = {
+      get design() { return doc },
+      updateDoc: (fn: (d: Design) => Design) => { doc = fn(doc) },
+      setPageIndex: (i: number) => { index = i },
+      setSelection: () => {},
+    } as unknown as Editor
+    const [first, second] = doc.pages
+    duplicateSlide(ed, 1)
+    expect(doc.pages.length).toBe(3)
+    expect(index).toBe(2)
+    expect(doc.pages[2].id).not.toBe(second.id)
+    expect(doc.pages[2].elements[0].id).not.toBe(second.elements[0].id)
+    moveSlide(ed, 0, 2)
+    expect(doc.pages[2].id).toBe(first.id)
+    deleteSlide(ed, 2)
+    expect(doc.pages.map((p) => p.id)).not.toContain(first.id)
+    expect(index).toBe(1)
+    while (addSlide(ed, doc.pages.length - 1)) { /* fill up */ }
+    expect(doc.pages.length).toBe(MAX_SLIDES)
+  })
+  it('keeps carousel page numbers in order, but not ones the user rewrote', () => {
+    const num = (t: string) => newText({ text: t, x: 0, y: 0, w: 100, slideNumber: true })
+    const pages = [page([num('1 / 3')]), page([num('2 / 3')]), page([num('my favourite!')])]
+    const out = renumberSlides([pages[1], pages[0], pages[2], page([])])
+    expect(out.map((p) => (p.elements[0] as TextEl | undefined)?.text)).toEqual(['1 / 4', '2 / 4', 'my favourite!', undefined])
+    expect(out[2]).toBe(pages[2])
+  })
+  it('numbers carousel files so they sort in slide order', () => {
+    expect(slideFileName('bunny', 0, 12, 'png')).toBe('bunny-01.png')
+    expect(slideFileName('bunny', 11, 12, 'jpg')).toBe('bunny-12.jpg')
+    expect(slideFileName('bunny', 0, 1, 'png')).toBe('bunny.png')
   })
 })
 

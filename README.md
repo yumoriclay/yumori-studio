@@ -19,8 +19,8 @@ copied from the website so both apps share one identity.
 |---|---|---|
 | 1 | Foundation, navigation, Home dashboard, Product Library, Brand Assets, storage, backup | **Done** |
 | 2 | Template gallery, template designer, full creative editor, PNG/JPG export | **Done** |
-| 3 | Carousel, Story, Reel cover, Resize Design, template duplication | Next (single-page Story/Reel cover, resize and template duplication already work) |
-| 4 | Video Studio (lazy-loaded), MP4 export | Planned |
+| 3 | Carousel, Story, Reel cover, Resize Design, template duplication | **Done** |
+| 4 | Video Studio (lazy-loaded), MP4 export | Next |
 | 5 | Caption Studio, Content Planner, Draft Gallery, campaigns | Planned |
 | 6 | Analytics, optional Instagram integration, final optimisation | Planned |
 
@@ -45,7 +45,7 @@ Menu sections appear only when they work (`src/app/nav.ts` → `ready`), so ther
 
 ## What works now (Phase 2 — Design Studio)
 
-- **Template gallery** (`/studio`): 31 original templates in 4 collections (Sweet Whimsy, Dreamy Sky,
+- **Template gallery** (`/studio`): 31 original feed templates (51 in total after Phase 3) in 4 collections (Sweet Whimsy, Dreamy Sky,
   Little Journal, Tiny Wonderland) covering all 10 categories, each with its own composition. Search,
   category / collection / format filters, favorites, "most used", preview at any format, duplicate
   to *My templates*. Previews are rendered live with your active brand style.
@@ -74,6 +74,27 @@ Menu sections appear only when they work (`src/app/nav.ts` → `ready`), so ther
 - **Product safety**: product details are copied into the design. Editing the design never touches
   the Product Library; if the product later changes, the editor shows what changed and only updates
   the design when you press "Update design text".
+
+## What works now (Phase 3 — Carousels, Stories, Reel covers)
+
+- **51 templates**: the 31 feed templates plus 6 multi-slide carousels (4–5 slides each), 8 Story
+  templates and 6 Reel cover templates, all authored at 1080×1920 with text kept clear of
+  Instagram's buttons (checked by a test). The gallery lists templates made for the chosen format
+  first (with a "Made for Stories / Reel covers" section), marks the others "Resized", and has a
+  *Carousels* filter with slide-count badges. The template preview lets you flip through every slide.
+- **Carousel maker**: a slide strip under the canvas — click to switch, drag to reorder, add blank,
+  duplicate, move left/right, delete (with confirmation when the slide has content), up to 20 slides
+  (Instagram's limit), PageUp/PageDown to switch. Every slide is edited independently and all slide
+  changes are undoable. "n / total" page numbers update by themselves when slides move (numbers you
+  rewrote are left alone). A blank design can start with 1–20 slides; Home has *Create Carousel*.
+- **Preview**: swipe through all slides (arrows, dots, ← →, touch), see the profile-grid crop of the
+  first slide, and for Stories/Reels overlay where Instagram's header, reply bar, caption and buttons
+  cover the image.
+- **Export**: all slides as one ZIP (`name-01.png`, `name-02.png`, … so they stay in order), as
+  separate files, or only the current slide; progress bar with *Stop export*. Same quality rules as
+  single images.
+- Applying a carousel template inside the editor replaces all slides (after confirming, undoable);
+  a single template replaces only the current slide. Resize Design works on all slides at once.
 
 ## Data safety rules (enforced in code)
 

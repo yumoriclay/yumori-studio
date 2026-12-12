@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Download } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useToast } from '../../components/feedback'
 import { Button, Field, Modal, ProgressBar } from '../../components/ui'
 import { db } from '../../db/db'
 import { downloadBlob } from '../../lib/backup'
+import { createZip } from '../../lib/zip'
 import { formatBytes } from '../../lib/media'
 import { newImage } from '../elements'
 import { MAX_SIZE } from '../formats'
@@ -37,7 +38,13 @@ async function softPhotos(pages: Page[], scale: number) {
   return [...new Set(out)]
 }
 
-export function ExportDialog({ open, onClose, design, onExported }: { open: boolean; onClose: () => void; design: Design; onExported: (r: ExportRecord) => void }) {
+type Pack = 'zip' | 'files' | 'current'
+
+export function slideFileName(base: string, i: number, total: number, ext: string) {
+  return total > 1 ? `${base}-${String(i + 1).padStart(2, '0')}.${ext}` : `${base}.${ext}`
+}
+
+export function ExportDialog({ open, onClose, design, pageIndex = 0, onExported }: { open: boolean; onClose: () => void; design: Design; pageIndex?: number; onExported: (r: ExportRecord) => void }) {
   const toast = useToast()
   const [fmt, setFmt] = useState<Fmt>('png')
   const [scale, setScale] = useState(1)
@@ -47,6 +54,8 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
   const [name, setName] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const [soft, setSoft] = useState<string[]>([])
+  const [pack, setPack] = useState<Pack>('zip')
+  const abort = useRef<AbortController | null>(null)
   const style = useLiveQuery(async () => (await activeBrandStyle()) ?? null, [])
   const wmAsset = useLiveQuery(() => (style?.watermarkAssetId ? db.assets.get(style.watermarkAssetId) : undefined), [style?.watermarkAssetId])
 
@@ -59,8 +68,13 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
   const multi = design.pages.length > 1
 
   async function run() {
+    const ctrl = new AbortController()
+    abort.current = ctrl
     setProgress(0)
     const base = safeFileName(name)
+    const indexes = multi && pack !== 'current' ? design.pages.map((_, i) => i) : [multi ? pageIndex : 0]
+    const ext = fmt
+    const files: { name: string; data: Blob }[] = []
     try {
       let wmPage: ((p: Page) => Page) | null = null
       if (watermark && wmAsset) {
@@ -69,10 +83,12 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
         const w = design.width * 0.26, h = w / ratio, pad = design.width * 0.04
         wmPage = (p) => ({ ...p, elements: [...p.elements, newImage(wmAsset.mediaId, design.width - w - pad, design.height - h - pad, w, h, { fit: 'contain', opacity: 0.7 })] })
       }
-      for (let i = 0; i < design.pages.length; i++) {
+      for (const [k, i] of indexes.entries()) {
+        if (ctrl.signal.aborted) throw new DOMException('Cancelled', 'AbortError')
         const page = wmPage ? wmPage(design.pages[i]) : design.pages[i]
         const c = await renderToCanvas(page, design.width, design.height, { scale, quality: 'full', placeholders: false, transparent: fmt === 'png' && transparent })
         if (c.width !== outW || c.height !== outH) throw new Error('This device could not create an image that large. Try a smaller size.')
+        let blob: Blob
         if (fmt === 'jpg') {
           // JPG has no transparency: flatten onto white so empty areas aren't black.
           const flat = document.createElement('canvas')
@@ -80,24 +96,36 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
           const fctx = flat.getContext('2d')!
           fctx.fillStyle = '#ffffff'; fctx.fillRect(0, 0, flat.width, flat.height); fctx.drawImage(c, 0, 0)
           c.width = c.height = 0
-          const blob = await canvasToBlob(flat, 'image/jpeg', quality / 100)
+          blob = await canvasToBlob(flat, 'image/jpeg', quality / 100)
           flat.width = flat.height = 0
-          downloadBlob(blob, `${base}${multi ? `-${i + 1}` : ''}.jpg`)
         } else {
-          const blob = await canvasToBlob(c, 'image/png')
+          blob = await canvasToBlob(c, 'image/png')
           c.width = c.height = 0
-          downloadBlob(blob, `${base}${multi ? `-${i + 1}` : ''}.png`)
         }
-        setProgress((i + 1) / design.pages.length)
-        await new Promise((r) => setTimeout(r, 120)) // let the browser start each download
+        const fileName = slideFileName(base, i, indexes.length > 1 ? design.pages.length : 1, ext)
+        if (indexes.length > 1 && pack === 'zip') files.push({ name: fileName, data: blob })
+        else {
+          downloadBlob(blob, fileName)
+          await new Promise((r) => setTimeout(r, 150)) // let the browser start each download
+        }
+        setProgress((k + 1) / (indexes.length + (files.length ? 0.5 : 0)))
+        // Free full-size photos between slides to keep memory low on phones.
+        if (indexes.length > 2) releaseImages('full')
       }
-      onExported({ at: Date.now(), format: fmt, width: outW, height: outH, fileName: `${base}.${fmt}` })
-      toast(`Exported ${outW}×${outH} ${fmt.toUpperCase()}`)
+      if (files.length) {
+        const zip = await createZip(files, undefined, ctrl.signal)
+        downloadBlob(zip, `${base}.zip`)
+      }
+      const fileName = files.length ? `${base}.zip` : slideFileName(base, indexes[0], indexes.length > 1 ? design.pages.length : 1, ext)
+      onExported({ at: Date.now(), format: files.length ? 'zip' : fmt, width: outW, height: outH, fileName })
+      toast(indexes.length > 1 ? `Exported ${indexes.length} slides (${outW}×${outH} ${fmt.toUpperCase()})${files.length ? ' as a ZIP' : ''}` : `Exported ${outW}×${outH} ${fmt.toUpperCase()}`)
       onClose()
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Export failed', 'error')
+      if (e instanceof DOMException && e.name === 'AbortError') toast('Export cancelled', 'info')
+      else toast(e instanceof Error ? e.message : 'Export failed', 'error')
     } finally {
       releaseImages('full') // free full-resolution photos
+      abort.current = null
       setProgress(null)
     }
   }
@@ -105,12 +133,28 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
   const estimate = fmt === 'png' ? outW * outH * (transparent ? 1.6 : 1.3) : outW * outH * (quality / 100) * 0.45
 
   return (
-    <Modal open={open} onClose={() => progress === null && onClose()} title="Export image" size="sm"
+    <Modal open={open} onClose={() => progress === null && onClose()} title={multi ? "Export carousel" : "Export image"} size="sm"
       footer={<>
-        <Button variant="ghost" onClick={onClose} disabled={progress !== null}>Cancel</Button>
-        <Button icon={<Download className="size-4" />} loading={progress !== null} onClick={run} data-autofocus>Download {fmt.toUpperCase()}</Button>
+        {progress !== null
+          ? <Button variant="ghost" onClick={() => abort.current?.abort()}>Stop export</Button>
+          : <Button variant="ghost" onClick={onClose}>Cancel</Button>}
+        <Button icon={<Download className="size-4" />} loading={progress !== null} onClick={run} data-autofocus>
+          {multi && pack === 'zip' ? 'Download ZIP' : multi && pack === 'files' ? `Download ${design.pages.length} files` : `Download ${fmt.toUpperCase()}`}
+        </Button>
       </>}>
       <div className="space-y-4">
+        {multi && (
+          <Field label={`${design.pages.length} slides`}>
+            <div className="grid gap-1.5">
+              {([['zip', 'All slides in one ZIP', 'Best for carousels — numbered in order'], ['files', 'All slides as separate files', 'One download per slide'], ['current', `Only slide ${pageIndex + 1}`, 'The slide you are editing']] as [Pack, string, string][]).map(([v, t, d]) => (
+                <label key={v} className={`flex cursor-pointer items-start gap-2.5 rounded-2xl px-3 py-2 ring-1 ${pack === v ? 'bg-petal ring-cocoa' : 'bg-cream ring-cocoa/10'}`}>
+                  <input type="radio" name="pack" checked={pack === v} onChange={() => setPack(v)} className="mt-1 accent-[#ab706d]" />
+                  <span><span className="block font-display text-[0.88rem] text-cocoa-deep">{t}</span><span className="block text-[0.72rem] text-ink-soft">{d}</span></span>
+                </label>
+              ))}
+            </div>
+          </Field>
+        )}
         <Field label="File type">
           <div className="grid grid-cols-2 gap-2">
             {(['png', 'jpg'] as Fmt[]).map((f) => (
@@ -151,7 +195,7 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
         <Field label="File name">
           <div className="flex items-center gap-1">
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} aria-label="File name" />
-            <span className="text-[0.85rem] text-ink-soft">{multi ? '-1' : ''}.{fmt}</span>
+            <span className="text-[0.85rem] text-ink-soft">{multi && pack === 'zip' ? '.zip' : `${multi && pack === 'files' ? '-01' : ''}.${fmt}`}</span>
           </div>
         </Field>
         {(emptySlots > 0 || soft.length > 0) && (
@@ -160,7 +204,7 @@ export function ExportDialog({ open, onClose, design, onExported }: { open: bool
             {soft.length > 0 && <p className="flex gap-2"><AlertTriangle className="size-4 shrink-0" />Low-resolution photo{soft.length > 1 ? 's' : ''} at this size may look soft: {soft.join(', ')}.</p>}
           </div>
         )}
-        <p className="text-[0.75rem] text-ink-soft">About {formatBytes(estimate)}{multi ? ` per page · ${design.pages.length} files` : ''}.</p>
+        <p className="text-[0.75rem] text-ink-soft">About {formatBytes(estimate)}{multi && pack !== 'current' ? ` per slide · ${design.pages.length} slides` : ''}.</p>
         {progress !== null && <ProgressBar value={progress} label="Rendering at full quality…" />}
       </div>
     </Modal>

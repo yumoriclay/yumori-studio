@@ -6,7 +6,7 @@ import { applyBrand } from './brand'
 import { clonePage, resizePage } from './elements'
 import { getFormat } from './formats'
 import { fitTextToHeight, renderThumb, textHeight } from './render'
-import { getTemplate, H, W, type TemplateDef } from './templates'
+import { getTemplate, H, templatePages, W, type TemplateDef } from './templates'
 import type { CustomTemplate, Design, DesignStatus, ImageEl, Page, ProductSnapshot, TextBinding } from './types'
 
 export const MAX_VERSIONS = 30
@@ -58,11 +58,12 @@ async function resolveArtwork(pages: Page[], style: BrandStyle | undefined): Pro
 /** Builds ready-to-edit pages from a built-in template for a format. */
 export async function pagesFromTemplate(t: TemplateDef, formatId: string, style?: BrandStyle): Promise<{ pages: Page[]; width: number; height: number }> {
   const fmt = getFormat(formatId) ?? getFormat(t.formats[0])!
-  let pages = [t.build()]
+  const base = getFormat(t.formats[0]) ?? { width: W, height: H }
+  let pages = templatePages(t)
   pages = applyBrand(pages, style)
   pages = await resolveArtwork(pages, style)
   pages = await reflowText(pages)
-  if (fmt.width !== W || fmt.height !== H) pages = pages.map((p) => resizePage(p, W, H, fmt.width, fmt.height, fmt.safe))
+  if (fmt.width !== base.width || fmt.height !== base.height) pages = pages.map((p) => resizePage(p, base.width, base.height, fmt.width, fmt.height, fmt.safe))
   return { pages, width: fmt.width, height: fmt.height }
 }
 

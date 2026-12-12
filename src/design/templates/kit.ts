@@ -31,8 +31,19 @@ export interface TemplateDef {
   /** First = the format it was designed for; others are produced by smart resize. */
   formats: string[]
   tags?: string[]
-  build: () => Page
+  /** 'carousel' templates build several slides. */
+  kind?: 'single' | 'carousel'
+  build: () => Page | Page[]
 }
+
+/** Every slide a template builds (single templates have one). */
+export function templatePages(t: TemplateDef): Page[] {
+  const p = t.build()
+  return Array.isArray(p) ? p : [p]
+}
+
+/** Story / Reel cover templates are drawn on a 1080×1920 canvas. */
+export const VH = 1920
 
 export const W = 1080
 export const H = 1350
@@ -108,4 +119,13 @@ export function page(background: Background, elements: Page['elements']): Page {
 export function group(...els: DesignElement[]): DesignElement[] {
   const g = uid()
   return els.map((e) => ({ ...e, groupId: g }))
+}
+
+const slideCounts = new Map<string, number>()
+/** Number of slides a template produces (1 for single designs). */
+export function templateSlideCount(t: TemplateDef): number {
+  if (t.kind !== 'carousel') return 1
+  let n = slideCounts.get(t.id)
+  if (n === undefined) { n = templatePages(t).length; slideCounts.set(t.id, n) }
+  return n
 }

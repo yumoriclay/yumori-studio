@@ -23,7 +23,9 @@ import { INSERT_TABS, InsertPanel, insertPhoto, type InsertTab } from '../design
 import { LayersPanel } from '../design/editor/LayersPanel'
 import { importFiles, PhotoPickerModal, type PickedPhoto } from '../design/editor/PhotoSources'
 import { PropertiesPanel } from '../design/editor/PropertiesPanel'
-import { PreviewDialog, QuickPanel } from '../design/editor/QuickPanel'
+import { QuickPanel } from '../design/editor/QuickPanel'
+import { PreviewDialog } from '../design/editor/PreviewDialog'
+import { SlidesBar } from '../design/editor/SlidesBar'
 import { ResizeDialog, resizeDesignPages, type ResizeTarget } from '../design/editor/ResizeDialog'
 import { useDesignEditor, type Editor } from '../design/editor/useDesignEditor'
 import { VersionHistory } from '../design/editor/VersionHistory'
@@ -117,6 +119,11 @@ export default function DesignEditor() {
         e.preventDefault()
         const skipped = deleteSelection(ed)
         if (skipped) toast('Locked elements were not deleted — unlock them first', 'info')
+      } else if (e.key === 'PageDown' || e.key === 'PageUp') {
+        e.preventDefault()
+        const n = ed.design?.pages.length ?? 1
+        ed.setPageIndex(Math.max(0, Math.min(n - 1, ed.pageIndex + (e.key === 'PageDown' ? 1 : -1))))
+        ed.setSelection([])
       } else if (e.key === 'Escape') { if (cropId) setCropId(null); else ed.setSelection([]) }
       else if (e.key === 'Enter' && ed.selected.length === 1 && ed.selected[0].type === 'text') {
         e.preventDefault(); window.dispatchEvent(new CustomEvent('yumori:edit-text', { detail: ed.selected[0].id }))
@@ -254,11 +261,7 @@ export default function DesignEditor() {
 
         {/* ───── Canvas ───── */}
         <main className="relative flex min-w-0 flex-1 flex-col">
-          {d.pages.length > 1 && (
-            <div className="flex gap-1.5 overflow-x-auto border-b border-cocoa/10 bg-paper px-3 py-1.5">
-              {d.pages.map((p, i) => <button key={p.id} type="button" onClick={() => { ed.setPageIndex(i); ed.setSelection([]) }} className={`rounded-full px-3 py-1 text-[0.78rem] ${i === ed.pageIndex ? 'bg-cocoa text-white' : 'bg-cream'}`}>Page {i + 1}</button>)}
-            </div>
-          )}
+          <div className="relative flex min-h-0 flex-1 flex-col">
           <Canvas ed={ed} zoom={zoom} onScale={setScale} cropId={cropId} setCropId={setCropId} showSafe={showSafe} showGrid={showGrid} onDropFiles={onDropFiles} />
           {cropId && (
             <div className="pointer-events-auto absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/85 py-1.5 pl-4 pr-1.5 text-[0.8rem] text-white shadow-lift">
@@ -272,6 +275,8 @@ export default function DesignEditor() {
             <IconButton label="Zoom in (+)" className="size-8" onClick={() => setZoom(Math.min(4, scale * 1.2))}><Plus className="size-4" /></IconButton>
             <IconButton label="Fit to screen (0)" className="size-8" onClick={() => setZoom('fit')}><Maximize className="size-4" /></IconButton>
           </div>
+          </div>
+          <SlidesBar ed={ed} label={d.height / d.width <= 1.4 ? 'Slides' : 'Pages'} />
         </main>
 
         {/* ───── Right: properties / layers (desktop) ───── */}
@@ -309,7 +314,7 @@ export default function DesignEditor() {
 
       {/* ───── Dialogs ───── */}
       <PhotoPickerModal open={!!pickFor} onClose={() => setPickFor(null)} onPick={(p) => pickFor && fillSlot(pickFor, p)} />
-      <ExportDialog open={dialog === 'export'} onClose={() => setDialog(null)} design={d} onExported={(r) => ed.setMeta({ exports: [...d.exports, r].slice(-50) })} />
+      <ExportDialog open={dialog === 'export'} onClose={() => setDialog(null)} design={d} pageIndex={ed.pageIndex} onExported={(r) => ed.setMeta({ exports: [...d.exports, r].slice(-50) })} />
       <ResizeDialog open={dialog === 'resize'} onClose={() => setDialog(null)} design={d} onResize={resizeHere} onCopy={resizeCopy} />
       <VersionHistory open={dialog === 'history'} onClose={() => setDialog(null)} designId={d.id} onRestore={restore} />
       <PreviewDialog open={dialog === 'preview'} onClose={() => setDialog(null)} design={d} pageIndex={ed.pageIndex} />

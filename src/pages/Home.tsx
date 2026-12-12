@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, Clapperboard, Heart, Image as ImageIcon, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
+import { ArrowRight, Clapperboard, GalleryHorizontal, Heart, Image as ImageIcon, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Decor, MediaImage } from '../components/ui'
@@ -80,8 +80,9 @@ export default function Home() {
       {/* Quick actions */}
       <section aria-labelledby="qa">
         <h2 id="qa" className="sr-only">Quick actions</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <QuickAction to="/studio?format=feed-portrait" icon={<ImageIcon className="size-6" />} label="Create Feed Post" tone="bg-petal" />
+          <QuickAction to="/studio?format=feed-portrait&kind=carousel" icon={<GalleryHorizontal className="size-6" />} label="Create Carousel" tone="bg-mint" />
           <QuickAction to="/studio?format=story" icon={<Smartphone className="size-6" />} label="Create Story" tone="bg-lavender-light" />
           <QuickAction to="/studio?format=reel-cover" icon={<Clapperboard className="size-6" />} label="Create Reel Cover" tone="bg-sky-light" />
           <QuickAction to="/products?new=1" icon={<PackagePlus className="size-6" />} label="Add Product" tone="bg-butter-light" />
@@ -221,7 +222,7 @@ function DesignThumb({ d }: { d: Design }) {
     <li>
       <Link to={`/studio/d/${d.id}`} className="group block">
         <div className="grid aspect-[4/5] place-items-center overflow-hidden rounded-2xl bg-cream ring-1 ring-cocoa/10 transition group-hover:shadow-soft">
-          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <Sparkles className="size-6 text-blush" />}
+          {url ? <img src={url} alt="" className="size-full object-contain" /> : <Sparkles className="size-6 text-blush" />}
         </div>
         <p className="mt-1.5 truncate font-display text-[0.82rem] text-cocoa-deep">{d.name}</p>
         <p className="text-[0.72rem] text-ink-soft">{relativeTime(d.updatedAt)}</p>

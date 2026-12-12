@@ -14,10 +14,12 @@ const AUTOSAVE_MS = 1200
 
 export function useDesignEditor(designId: ID) {
   const [design, setDesign] = useState<Design | null | undefined>(undefined)
-  const [pageIndex, setPageIndex] = useState(0)
+  const [rawPageIndex, setPageIndex] = useState(0)
   const [selection, setSelectionRaw] = useState<ID[]>([])
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
+  // Clamped, so undoing an added slide never points past the last page.
+  const pageIndex = Math.max(0, Math.min(rawPageIndex, (design?.pages.length ?? 1) - 1))
   const past = useRef<Doc[]>([])
   const future = useRef<Doc[]>([])
   const gestureBase = useRef<Doc | null>(null)
@@ -140,7 +142,7 @@ export function useDesignEditor(designId: ID) {
     scheduleSave()
   }, [scheduleSave])
 
-  const page = design?.pages[Math.min(pageIndex, (design?.pages.length ?? 1) - 1)]
+  const page = design?.pages[pageIndex]
 
   const setSelection = useCallback((ids: ID[]) => {
     const p = latest.current?.pages[pageIndex]

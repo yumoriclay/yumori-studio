@@ -1,19 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Archive, Copy, FilePlus2, Heart, LayoutTemplate, Pencil, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { Archive, Copy, FilePlus2, GalleryHorizontal, Heart, LayoutTemplate, Pencil, Sparkles, Trash2, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Menu } from '../components/Menu'
 import { useConfirm, useToast } from '../components/feedback'
 import { Button, Chip, EmptyState, Field, Modal, PageHeader, SearchInput } from '../components/ui'
 import { db } from '../db/db'
-import type { ID } from '../db/types'
+import type { BrandStyle, ID } from '../db/types'
 import { formatDate, normalize, relativeTime } from '../lib/format'
 import { FormatPicker, type ResizeTarget } from '../design/editor/ResizeDialog'
 import { FORMATS, formatLabel, getFormat } from '../design/formats'
 import { activeBrandStyle, deleteCustomTemplate, deleteDesign, duplicateBuiltIn, duplicateDesign, getTemplatePrefs, toggleTemplateFavorite } from '../design/store'
 import { startDesign } from '../design/start'
 import { useBlobUrl, useTemplateThumb } from '../design/templateThumbs'
-import { COLLECTIONS, TEMPLATES, TEMPLATE_CATEGORIES, type TemplateDef } from '../design/templates'
+import { COLLECTIONS, TEMPLATES, TEMPLATE_CATEGORIES, templateSlideCount, type TemplateDef } from '../design/templates'
 import type { CustomTemplate, Design, DesignStatus } from '../design/types'
 
 type Tab = 'templates' | 'designs' | 'mine'
@@ -57,8 +57,8 @@ export default function DesignStudio() {
       {tab === 'templates' && <TemplateGallery start={start} busy={busy} />}
       {tab === 'designs' && <MyDesigns onBlank={() => setBlank(true)} onTemplates={() => setTab('templates')} />}
       {tab === 'mine' && <MyTemplates start={start} onTemplates={() => setTab('templates')} />}
-      <BlankDialog open={blank} onClose={() => setBlank(false)} busy={busy} initial={params.get('format')}
-        onCreate={(t) => start({ formatId: t.formatId, width: t.width, height: t.height, name: `${getFormat(t.formatId)?.label ?? 'Custom'} design` })} />
+      <BlankDialog key={blank ? 'open' : 'closed'} open={blank} onClose={() => setBlank(false)} busy={busy} initial={params.get('format')} initialSlides={params.get('kind') === 'carousel' ? 5 : 1}
+        onCreate={(t, slides) => start({ formatId: t.formatId, width: t.width, height: t.height, slides, name: `${getFormat(t.formatId)?.label ?? 'Custom'} ${slides > 1 ? 'carousel' : 'design'}` })} />
     </>
   )
 }
@@ -74,6 +74,10 @@ function TemplateCard({ t, formatId, favorite, onOpen, onFavorite }: { t: Templa
       <button type="button" onClick={onOpen} className="block w-full overflow-hidden rounded-2xl bg-paper text-left shadow-soft ring-1 ring-cocoa/10 transition hover:-translate-y-0.5 hover:shadow-lift">
         <div className="bg-cream" style={{ aspectRatio: `${f.width}/${f.height}` }}>
           {url ? <img src={url} alt={`${t.name} template preview`} className="size-full object-cover" loading="lazy" /> : <div className="skeleton size-full" />}
+        </div>
+        <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
+          {t.kind === 'carousel' && <span className="inline-flex items-center gap-1 rounded-full bg-cocoa/85 px-2 py-0.5 text-[0.68rem] font-semibold text-white"><GalleryHorizontal className="size-3" />{templateSlideCount(t)} slides</span>}
+          {!t.formats.includes(formatId) && <span className="rounded-full bg-paper/90 px-2 py-0.5 text-[0.68rem] text-ink-soft">Resized</span>}
         </div>
         <div className="px-3 py-2">
           <div className="truncate font-display text-[0.88rem] text-cocoa-deep">{t.name}</div>
@@ -95,17 +99,23 @@ function TemplateGallery({ start, busy }: { start: (o: Parameters<typeof startDe
   const col = params.get('collection') ?? 'all'
   const fmtParam = params.get('format')
   const formatId = fmtParam && TEMPLATE_FORMATS.includes(fmtParam) ? fmtParam : 'feed-portrait'
+  const kind = params.get('kind') === 'carousel' ? 'carousel' : 'all'
   const set = (k: string, v: string) => setParams((p) => { if (v === 'all') p.delete(k); else p.set(k, v); return p }, { replace: true })
   const [favOnly, setFavOnly] = useState(false)
   const prefs = useLiveQuery(() => getTemplatePrefs(), []) ?? { favorites: [], uses: {} }
   const [open, setOpen] = useState<TemplateDef | null>(() => TEMPLATES.find((t) => t.id === params.get('template')) ?? null)
   const nq = normalize(q.trim())
 
+  // Templates designed for the chosen format come first; the rest are smart-resized.
+  const nativeFirst = (a: TemplateDef, b: TemplateDef) => Number(b.formats.includes(formatId)) - Number(a.formats.includes(formatId))
   const list = useMemo(() => TEMPLATES.filter((t) =>
     (cat === 'all' || t.category === cat) && (col === 'all' || t.collection === col) && (!favOnly || prefs.favorites.includes(t.id)) &&
-    (!nq || normalize(`${t.name} ${t.category} ${t.collection} ${t.tags?.join(' ') ?? ''}`).includes(nq))), [cat, col, favOnly, prefs.favorites, nq])
+    (kind === 'all' || t.kind === 'carousel') &&
+    (!nq || normalize(`${t.name} ${t.category} ${t.collection} ${t.kind ?? ''} ${t.tags?.join(' ') ?? ''}`).includes(nq))).sort(nativeFirst),
+  [cat, col, favOnly, prefs.favorites, nq, kind, formatId])
+  const native = useMemo(() => TEMPLATES.filter((t) => t.formats[0] === formatId), [formatId])
   const frequent = useMemo(() => Object.entries(prefs.uses).sort((a, b) => b[1] - a[1]).map(([id]) => TEMPLATES.find((t) => t.id === id)).filter(Boolean).slice(0, 4) as TemplateDef[], [prefs.uses])
-  const filtered = cat !== 'all' || col !== 'all' || favOnly || !!nq
+  const filtered = cat !== 'all' || col !== 'all' || favOnly || !!nq || kind !== 'all'
 
   const grid = formatId === 'feed-landscape' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
   const card = (t: TemplateDef) => <TemplateCard key={t.id} t={t} formatId={formatId} favorite={prefs.favorites.includes(t.id)} onOpen={() => setOpen(t)} onFavorite={() => toggleTemplateFavorite(t.id)} />
@@ -126,18 +136,25 @@ function TemplateGallery({ start, busy }: { start: (o: Parameters<typeof startDe
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           <Chip active={col === 'all'} onClick={() => set('collection', 'all')}>All collections</Chip>
           {COLLECTIONS.map((c) => <Chip key={c.id} active={col === c.id} onClick={() => set('collection', c.id)}>{c.name}</Chip>)}
+          <Chip active={kind === 'carousel'} onClick={() => set('kind', kind === 'carousel' ? 'all' : 'carousel')}><GalleryHorizontal className="size-3.5" />Carousels</Chip>
           <Chip active={favOnly} onClick={() => setFavOnly((v) => !v)} count={prefs.favorites.length}><Heart className="size-3.5" />Favorites</Chip>
         </div>
-        {!['feed-portrait', 'feed-square'].includes(formatId) && (
-          <p className="text-[0.8rem] text-ink-soft">Templates are designed for feed posts; for {getFormat(formatId)?.label} they're smart-resized. Check the layout after opening.</p>
+        {formatId === 'feed-landscape' && (
+          <p className="text-[0.8rem] text-ink-soft">No templates are made for landscape posts yet, so they're all smart-resized. Check the layout after opening.</p>
         )}
       </div>
 
+      {!filtered && native.length > 0 && ['story', 'reel-cover'].includes(formatId) && (
+        <section>
+          <div className="mb-2 flex items-baseline gap-2"><h2 className="text-lg font-semibold">Made for {formatId === 'story' ? 'Stories' : 'Reel covers'}</h2><span className="text-[0.8rem] text-ink-soft">Designed around Instagram's buttons · {native.length}</span></div>
+          <div className={`grid gap-4 ${grid}`}>{native.map(card)}</div>
+        </section>
+      )}
       {!filtered && frequent.length > 0 && (
         <section><h2 className="eyebrow mb-2">Your most used</h2><div className={`grid gap-4 ${grid}`}>{frequent.map(card)}</div></section>
       )}
       {!filtered && COLLECTIONS.map((c) => {
-        const items = TEMPLATES.filter((t) => t.collection === c.id)
+        const items = TEMPLATES.filter((t) => t.collection === c.id && !(native.includes(t) && ['story', 'reel-cover'].includes(formatId))).sort(nativeFirst)
         return (
           <section key={c.id}>
             <div className="mb-2 flex items-baseline gap-2"><h2 className="text-lg font-semibold">{c.name}</h2><span className="text-[0.8rem] text-ink-soft">{c.blurb} · {items.length}</span></div>
@@ -160,8 +177,12 @@ function TemplatePreview({ t, onClose, formatId: initialFormat, busy, favorite, 
 }) {
   const [formatId, setFormatId] = useState(initialFormat)
   const [productId, setProductId] = useState<ID | ''>('')
+  const [slide, setSlide] = useState(0)
+  const [lastT, setLastT] = useState(t)
+  if (t !== lastT) { setLastT(t); setSlide(0) }
   const style = useLiveQuery(async () => (await activeBrandStyle()) ?? null, [])
-  const url = useTemplateThumb(t && style !== undefined ? t : null, formatId, style ?? undefined, 900)
+  const url = useTemplateThumb(t && style !== undefined ? t : null, formatId, style ?? undefined, 900, slide)
+  const count = t ? templateSlideCount(t) : 1
   const products = useLiveQuery(() => db.products.filter((p) => !p.archived).toArray(), []) ?? []
   const toast = useToast()
   const f = getFormat(formatId)!
@@ -174,12 +195,20 @@ function TemplatePreview({ t, onClose, formatId: initialFormat, busy, favorite, 
     </>}>
       <div className="grid gap-5 sm:grid-cols-[1fr_16rem]">
         <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl bg-cream shadow-soft" style={{ aspectRatio: `${f.width}/${f.height}` }}>
-          {url ? <img src={url} alt={`${t.name} preview`} className="size-full object-cover" /> : <div className="skeleton size-full" />}
+          {url ? <img src={url} alt={`${t.name} preview${count > 1 ? `, slide ${slide + 1} of ${count}` : ''}`} className="size-full object-cover" /> : <div className="skeleton size-full" />}
         </div>
-        <div className="space-y-4">
+        {count > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-1 sm:col-start-1" role="tablist" aria-label="Slides">
+            {Array.from({ length: count }, (_, i) => (
+              <SlideTile key={i} t={t} i={i} formatId={formatId} style={style ?? undefined} active={i === slide} onClick={() => setSlide(i)} />
+            ))}
+          </div>
+        )}
+        <div className="space-y-4 sm:col-start-2 sm:row-start-1">
           <div className="flex flex-wrap gap-1.5 text-[0.75rem]">
             <span className="rounded-full bg-petal px-2.5 py-1">{t.category}</span>
             <span className="rounded-full bg-lavender-light px-2.5 py-1">{COLLECTIONS.find((c) => c.id === t.collection)?.name}</span>
+            {count > 1 && <span className="rounded-full bg-sky px-2.5 py-1">Carousel · {count} slides</span>}
             <button type="button" onClick={() => toggleTemplateFavorite(t.id)} aria-pressed={favorite} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${favorite ? 'bg-rose text-white' : 'bg-cream ring-1 ring-cocoa/15'}`}>
               <Heart className={`size-3 ${favorite ? 'fill-current' : ''}`} />{favorite ? 'Favorite' : 'Add to favorites'}
             </button>
@@ -202,6 +231,17 @@ function TemplatePreview({ t, onClose, formatId: initialFormat, busy, favorite, 
   )
 }
 
+function SlideTile({ t, i, formatId, style, active, onClick }: { t: TemplateDef; i: number; formatId: string; style?: BrandStyle; active: boolean; onClick: () => void }) {
+  const url = useTemplateThumb(t, formatId, style, 200, i)
+  const f = getFormat(formatId)!
+  return (
+    <button type="button" role="tab" aria-selected={active} aria-label={`Slide ${i + 1}`} onClick={onClick}
+      className={`w-16 shrink-0 overflow-hidden rounded-lg bg-cream ring-2 transition ${active ? 'ring-cocoa' : 'ring-transparent hover:ring-cocoa/30'}`} style={{ aspectRatio: `${f.width}/${f.height}` }}>
+      {url ? <img src={url} alt="" className="size-full object-cover" /> : <div className="skeleton size-full" />}
+    </button>
+  )
+}
+
 /* ───────────── My designs ───────────── */
 
 function DesignCard({ d }: { d: Design }) {
@@ -214,8 +254,9 @@ function DesignCard({ d }: { d: Design }) {
   return (
     <div className="group relative">
       <button type="button" onClick={() => nav(`/studio/d/${d.id}`)} className="block w-full overflow-hidden rounded-2xl bg-paper text-left shadow-soft ring-1 ring-cocoa/10 transition hover:-translate-y-0.5 hover:shadow-lift">
-        <div className="grid place-items-center bg-cream" style={{ aspectRatio: '4/5' }}>
-          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" loading="lazy" /> : <Sparkles className="size-8 text-blush" />}
+        <div className="relative grid place-items-center overflow-hidden bg-cream" style={{ aspectRatio: '4/5' }}>
+          {url ? <img src={url} alt="" className="size-full object-contain" loading="lazy" /> : <Sparkles className="size-8 text-blush" />}
+          {d.pages.length > 1 && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-cocoa/85 px-2 py-0.5 text-[0.68rem] font-semibold text-white" title={`${d.pages.length} slides`}><GalleryHorizontal className="size-3" />{d.pages.length}</span>}
         </div>
         <div className="px-3 py-2">
           <div className="truncate font-display text-[0.88rem] text-cocoa-deep">{d.name}</div>
@@ -300,7 +341,7 @@ function CustomTemplateCard({ t, onUse }: { t: CustomTemplate; onUse: () => void
   return (
     <div className="relative">
       <button type="button" onClick={onUse} className="block w-full overflow-hidden rounded-2xl bg-paper text-left shadow-soft ring-1 ring-cocoa/10 transition hover:-translate-y-0.5 hover:shadow-lift">
-        <div className="grid place-items-center bg-cream" style={{ aspectRatio: '4/5' }}>{url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <div className="skeleton size-full" />}</div>
+        <div className="grid place-items-center overflow-hidden bg-cream" style={{ aspectRatio: '4/5' }}>{url ? <img src={url} alt="" className="size-full object-contain" /> : <div className="skeleton size-full" />}</div>
         <div className="px-3 py-2">
           <div className="truncate font-display text-[0.88rem] text-cocoa-deep">{t.name}</div>
           <div className="truncate text-[0.7rem] text-ink-soft">{t.category} · {formatDate(t.createdAt)}</div>
@@ -336,15 +377,22 @@ function MyTemplates({ start, onTemplates }: { start: (o: Parameters<typeof star
 
 /* ───────────── Blank design ───────────── */
 
-function BlankDialog({ open, onClose, onCreate, busy, initial }: { open: boolean; onClose: () => void; onCreate: (t: ResizeTarget) => void; busy: boolean; initial: string | null }) {
+function BlankDialog({ open, onClose, onCreate, busy, initial, initialSlides }: { open: boolean; onClose: () => void; onCreate: (t: ResizeTarget, slides: number) => void; busy: boolean; initial: string | null; initialSlides: number }) {
   const f0 = (initial && getFormat(initial)) || FORMATS[0]
   const [t, setT] = useState<ResizeTarget>({ formatId: f0.id, width: f0.width, height: f0.height })
+  const [slides, setSlides] = useState(initialSlides)
   return (
     <Modal open={open} onClose={onClose} title="New blank design" size="lg" footer={<>
       <Button variant="ghost" onClick={onClose}>Cancel</Button>
-      <Button loading={busy} onClick={() => onCreate(t)} icon={<FilePlus2 className="size-4" />}>Create {t.width}×{t.height}</Button>
+      <Button loading={busy} onClick={() => onCreate(t, slides)} icon={<FilePlus2 className="size-4" />}>Create {t.width}×{t.height}{slides > 1 ? ` · ${slides} slides` : ''}</Button>
     </>}>
       <FormatPicker value={t} onChange={setT} />
+      <Field label="Slides" hint="More than one makes a carousel. You can add, duplicate, reorder and remove slides later (Instagram allows up to 20).">
+        <div className="flex items-center gap-3">
+          <input type="range" min={1} max={20} value={slides} onChange={(e) => setSlides(Number(e.target.value))} className="flex-1 accent-cocoa" aria-label="Number of slides" />
+          <span className="w-16 text-right font-display text-cocoa-deep">{slides === 1 ? 'Single' : `${slides} slides`}</span>
+        </div>
+      </Field>
       {getFormat(t.formatId)?.note && <p className="mt-3 text-[0.8rem] text-ink-soft">{getFormat(t.formatId)!.note}</p>}
     </Modal>
   )

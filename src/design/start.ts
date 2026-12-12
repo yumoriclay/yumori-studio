@@ -15,6 +15,8 @@ export interface StartOptions {
   height?: number
   productId?: ID | null
   name?: string
+  /** Number of blank pages (carousel slides) when not starting from a template. */
+  slides?: number
 }
 
 /** Creates a new design (blank, from a template, optionally filled from a product) and returns its id. */
@@ -22,7 +24,7 @@ export async function startDesign(o: StartOptions): Promise<ID> {
   const fmt = getFormat(o.formatId)
   let width = o.width ?? fmt?.width ?? 1080
   let height = o.height ?? fmt?.height ?? 1350
-  let pages: Page[] = [blankPage()]
+  let pages: Page[] = Array.from({ length: Math.max(1, Math.min(20, Math.round(o.slides ?? 1))) }, () => blankPage())
   let name = o.name ?? 'Untitled design'
   let templateId: string | null = null
 
