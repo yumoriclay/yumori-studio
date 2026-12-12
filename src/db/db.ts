@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { CustomTemplate, Design, DesignVersion } from '../design/types'
 import type { VideoProject } from '../video/types'
+import type { Campaign, Caption, ContentPlan, HashtagGroup } from '../content/types'
 import type {
   AssetFolder, BrandAsset, BrandStyle, CustomFont, MediaRecord, Product, ProductCategory, SettingRow,
 } from './types'
@@ -10,7 +11,7 @@ import type {
  * (never edit an old one) so existing data upgrades safely.
  * DATA_FORMAT is written into backups so restores can be migrated too.
  */
-export const DATA_FORMAT = 3
+export const DATA_FORMAT = 4
 
 export class StudioDB extends Dexie {
   media!: EntityTable<MediaRecord, 'id'>
@@ -25,6 +26,10 @@ export class StudioDB extends Dexie {
   designVersions!: EntityTable<DesignVersion, 'id'>
   customTemplates!: EntityTable<CustomTemplate, 'id'>
   videoProjects!: EntityTable<VideoProject, 'id'>
+  captions!: EntityTable<Caption, 'id'>
+  hashtagGroups!: EntityTable<HashtagGroup, 'id'>
+  plans!: EntityTable<ContentPlan, 'id'>
+  campaigns!: EntityTable<Campaign, 'id'>
 
   constructor(name = 'yumori-studio') {
     super(name)
@@ -61,6 +66,13 @@ export class StudioDB extends Dexie {
     this.version(3).stores({
       videoProjects: 'id, formatId, favorite, updatedAt, createdAt',
     })
+    // v4 (Phase 5): captions, hashtag groups, content plans, campaigns.
+    this.version(4).stores({
+      captions: 'id, category, lang, favorite, productId, updatedAt',
+      hashtagGroups: 'id, name',
+      plans: 'id, date, status, type, designId, videoId, productId, campaignId, updatedAt',
+      campaigns: 'id, start, end',
+    })
   }
 }
 
@@ -70,6 +82,7 @@ export const db = new StudioDB()
 export const BACKUP_TABLES = [
   'media', 'categories', 'products', 'folders', 'assets', 'brandStyles', 'fonts', 'settings',
   'designs', 'designVersions', 'customTemplates', 'videoProjects',
+  'captions', 'hashtagGroups', 'campaigns', 'plans',
 ] as const
 /** Tables holding binary blobs besides `media` (thumbnails); backed up as files. */
 export const THUMB_TABLES = ['designs', 'designVersions', 'customTemplates', 'videoProjects'] as const

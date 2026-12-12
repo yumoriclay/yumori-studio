@@ -1,3 +1,4 @@
+import { unlinkProduct } from '../content/store'
 import { db, uid } from '../db/db'
 import type { ID, Product } from '../db/types'
 import { releaseMedia } from './media'
@@ -35,6 +36,7 @@ export async function duplicateProduct(p: Product): Promise<Product> {
 
 export async function deleteProduct(p: Product) {
   await db.products.delete(p.id)
+  await unlinkProduct(p.id)
   await releaseMedia(p.photos.map((x) => x.mediaId))
 }
 

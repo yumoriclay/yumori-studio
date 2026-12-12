@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Archive, Copy, FilePlus2, GalleryHorizontal, Heart, LayoutTemplate, Pencil, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { DesignDetails, planDesign } from '../content/ui/DesignDetails'
+import { Archive, CalendarPlus, Copy, FilePlus2, GalleryHorizontal, Heart, Info, LayoutTemplate, MessageSquareText, Pencil, Sparkles, Trash2, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Menu } from '../components/Menu'
@@ -254,6 +255,7 @@ function DesignCard({ d }: { d: Design }) {
   const toast = useToast()
   const confirm = useConfirm()
   const [rename, setRename] = useState<string | null>(null)
+  const [details, setDetails] = useState(false)
   const set = (patch: Partial<Design>) => db.designs.update(d.id, patch)
   return (
     <div className="group relative">
@@ -267,6 +269,7 @@ function DesignCard({ d }: { d: Design }) {
           <div className="flex items-center gap-1.5 text-[0.7rem] text-ink-soft">
             <span className={`rounded-full px-1.5 ${STATUS_STYLE[d.status]}`}>{STATUS_LABEL[d.status]}</span>
             <span className="truncate">{relativeTime(d.updatedAt)}</span>
+            {d.caption.trim() && <MessageSquareText className="ml-auto size-3.5 shrink-0 text-cocoa/70" aria-label="Has a caption" />}
           </div>
         </div>
       </button>
@@ -276,6 +279,9 @@ function DesignCard({ d }: { d: Design }) {
       </button>
       <Menu className="absolute right-2 top-2 rounded-full bg-paper/90 shadow-soft" label={`Actions for ${d.name}`} items={[
         { label: 'Open', icon: <Pencil className="size-4" />, onSelect: () => nav(`/studio/d/${d.id}`) },
+        { label: 'Details & caption…', icon: <Info className="size-4" />, onSelect: () => setDetails(true) },
+        { label: 'Write caption', icon: <MessageSquareText className="size-4" />, onSelect: () => nav(`/captions?design=${d.id}`) },
+        { label: 'Plan this post', icon: <CalendarPlus className="size-4" />, onSelect: async () => { const p = await planDesign(d); nav(`/planner?edit=${p.id}`) } },
         { label: 'Rename', icon: <Pencil className="size-4" />, onSelect: () => setRename(d.name) },
         { label: 'Duplicate', icon: <Copy className="size-4" />, onSelect: async () => { await duplicateDesign(d); toast('Design duplicated') } },
         ...(['draft', 'ready', 'published'] as DesignStatus[]).filter((s) => s !== d.status).map((s) => ({ label: `Mark as ${STATUS_LABEL[s].toLowerCase()}`, onSelect: () => set({ status: s }) })),
@@ -286,6 +292,7 @@ function DesignCard({ d }: { d: Design }) {
           }
         } },
       ]} />
+      {details && <DesignDetails design={d} onClose={() => setDetails(false)} />}
       <Modal open={rename !== null} onClose={() => setRename(null)} title="Rename design" size="sm" footer={<>
         <Button variant="ghost" onClick={() => setRename(null)}>Cancel</Button>
         <Button disabled={!rename?.trim()} onClick={async () => { await set({ name: rename!.trim() }); setRename(null) }}>Rename</Button>
@@ -300,11 +307,13 @@ function DesignCard({ d }: { d: Design }) {
 function MyDesigns({ onBlank, onTemplates }: { onBlank: () => void; onTemplates: () => void }) {
   const designs = useLiveQuery(() => db.designs.orderBy('updatedAt').reverse().toArray(), [])
   const [filter, setFilter] = useState<DesignFilter>('all')
+  const [sort, setSort] = useState<'updated' | 'created' | 'name'>('updated')
   const [q, setQ] = useState('')
   const nq = normalize(q.trim())
   const all = designs ?? []
   const count = (f: DesignFilter) => all.filter((d) => match(d, f)).length
-  const list = all.filter((d) => match(d, filter) && (!nq || normalize(d.name).includes(nq)))
+  const list = all.filter((d) => match(d, filter) && (!nq || normalize(`${d.name} ${d.caption} ${d.hashtags}`).includes(nq)))
+    .sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : sort === 'created' ? (a, b) => b.createdAt - a.createdAt : (a, b) => b.updatedAt - a.updatedAt)
   if (designs === undefined) return <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton aspect-[4/5] rounded-2xl" />)}</div>
   if (!all.length) {
     return (
@@ -321,7 +330,12 @@ function MyDesigns({ onBlank, onTemplates }: { onBlank: () => void; onTemplates:
             <Chip key={f} active={filter === f} onClick={() => setFilter(f)} count={count(f)}>{f === 'all' ? 'All designs' : f === 'favorites' ? 'Favorites' : f === 'ready' ? 'Ready to publish' : STATUS_LABEL[f as DesignStatus] + (f === 'draft' ? 's' : '')}</Chip>
           ))}
         </div>
-        <SearchInput value={q} onChange={setQ} placeholder="Search designs…" className="sm:ml-auto sm:w-64" />
+        <div className="flex gap-2 sm:ml-auto">
+          <select className="field w-auto py-2 text-[0.85rem]" aria-label="Sort designs" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <option value="updated">Last edited</option><option value="created">Newest</option><option value="name">Name A–Z</option>
+          </select>
+          <SearchInput value={q} onChange={setQ} placeholder="Search designs & captions…" className="flex-1 sm:w-64" />
+        </div>
       </div>
       {list.length
         ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{list.map((d) => <DesignCard key={d.id} d={d} />)}</div>

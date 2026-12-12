@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  ArrowLeft, Check, CloudOff, Copy, Download, Eye, Grid3x3, History, Layers, Loader2, Maximize, Minus, Palette, Plus, Redo2, Save, Scaling,
+  ArrowLeft, Check, MessageSquareText, CloudOff, Copy, Download, Eye, Grid3x3, History, Layers, Loader2, Maximize, Minus, Palette, Plus, Redo2, Save, Scaling,
   SlidersHorizontal, Sparkles, SquareDashed, Star, Undo2, Wand2, X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -21,6 +21,7 @@ import { Canvas } from '../design/editor/Canvas'
 import { ExportDialog } from '../design/editor/ExportDialog'
 import { INSERT_TABS, InsertPanel, insertPhoto, type InsertTab } from '../design/editor/InsertPanel'
 import { LayersPanel } from '../design/editor/LayersPanel'
+import { CaptionPanel } from '../content/ui/CaptionPanel'
 import { importFiles, PhotoPickerModal, type PickedPhoto } from '../design/editor/PhotoSources'
 import { PropertiesPanel } from '../design/editor/PropertiesPanel'
 import { QuickPanel } from '../design/editor/QuickPanel'
@@ -31,8 +32,8 @@ import { useDesignEditor, type Editor } from '../design/editor/useDesignEditor'
 import { VersionHistory } from '../design/editor/VersionHistory'
 
 type Mode = 'quick' | 'full'
-type SidePanel = 'properties' | 'layers'
-type MobileSheet = null | InsertTab | 'quick' | 'properties' | 'layers'
+type SidePanel = 'properties' | 'layers' | 'caption'
+type MobileSheet = null | InsertTab | 'quick' | 'properties' | 'layers' | 'caption'
 
 const STATUS_LABEL: Record<DesignStatus, string> = { draft: 'Draft', ready: 'Ready to publish', published: 'Published', archived: 'Archived' }
 
@@ -182,6 +183,7 @@ export default function DesignEditor() {
     if (sheet === 'quick') return 'Quick edit'
     if (sheet === 'properties') return 'Edit'
     if (sheet === 'layers') return 'Layers'
+    if (sheet === 'caption') return 'Caption'
     return INSERT_TABS.find((t) => t.id === sheet)!.label
   }, [sheet])
 
@@ -282,14 +284,14 @@ export default function DesignEditor() {
         {/* ───── Right: properties / layers (desktop) ───── */}
         <aside className="hidden w-72 shrink-0 flex-col border-l border-cocoa/10 bg-paper lg:flex">
           <div role="tablist" className="flex border-b border-cocoa/10 p-1.5">
-            {(['properties', 'layers'] as SidePanel[]).map((s) => (
+            {(['properties', 'layers', 'caption'] as SidePanel[]).map((s) => (
               <button key={s} role="tab" aria-selected={side === s} type="button" onClick={() => setSide(s)}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-1.5 font-display text-[0.82rem] ${side === s ? 'bg-petal text-cocoa-deep' : 'text-ink-soft'}`}>
-                {s === 'properties' ? <SlidersHorizontal className="size-4" /> : <Layers className="size-4" />}{s === 'properties' ? 'Edit' : 'Layers'}
+                {s === 'properties' ? <SlidersHorizontal className="size-4" /> : s === 'layers' ? <Layers className="size-4" /> : <MessageSquareText className="size-4" />}{s === 'properties' ? 'Edit' : s === 'layers' ? 'Layers' : 'Caption'}
               </button>
             ))}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">{side === 'properties' ? props : <LayersPanel ed={ed} />}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto">{side === 'properties' ? props : side === 'layers' ? <LayersPanel ed={ed} /> : <CaptionPanel design={d} onChange={ed.setMeta} />}</div>
         </aside>
       </div>
 
@@ -299,6 +301,7 @@ export default function DesignEditor() {
         <ToolTab label="Edit" icon={<SlidersHorizontal className="size-5" />} active={sheet === 'properties'} onClick={() => setSheet(sheet === 'properties' ? null : 'properties')} badge={hasSel} />
         {INSERT_TABS.map((t) => <ToolTab key={t.id} label={t.label} icon={<t.icon className="size-5" />} active={sheet === t.id} onClick={() => setSheet(sheet === t.id ? null : t.id)} className="md:hidden" />)}
         <ToolTab label="Layers" icon={<Layers className="size-5" />} active={sheet === 'layers'} onClick={() => setSheet(sheet === 'layers' ? null : 'layers')} />
+        <ToolTab label="Caption" icon={<MessageSquareText className="size-5" />} active={sheet === 'caption'} onClick={() => setSheet(sheet === 'caption' ? null : 'caption')} />
       </nav>
       {sheet && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex max-h-[55dvh] flex-col rounded-t-[1.75rem] bg-paper shadow-lift ring-1 ring-cocoa/10 lg:hidden" role="dialog" aria-label={sheetTitle}>
@@ -307,7 +310,7 @@ export default function DesignEditor() {
             <IconButton label="Close panel" onClick={() => setSheet(null)}><X className="size-5" /></IconButton>
           </div>
           <div className="safe-bottom min-h-0 flex-1 overflow-y-auto">
-            {sheet === 'quick' ? quick : sheet === 'properties' ? props : sheet === 'layers' ? <LayersPanel ed={ed} /> : <InsertPanel ed={ed} tab={sheet} style={style ?? undefined} />}
+            {sheet === 'quick' ? quick : sheet === 'properties' ? props : sheet === 'layers' ? <LayersPanel ed={ed} /> : sheet === 'caption' ? <CaptionPanel design={d} onChange={ed.setMeta} /> : <InsertPanel ed={ed} tab={sheet} style={style ?? undefined} />}
           </div>
         </div>
       )}

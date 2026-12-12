@@ -1,3 +1,4 @@
+import { unlinkVideo } from '../content/store'
 import { db, uid } from '../db/db'
 import type { ID } from '../db/types'
 import { MediaError, formatBytes, pagesMediaIds, releaseMedia } from '../lib/media'
@@ -38,6 +39,7 @@ export function projectMediaIds(p: Pick<VideoProject, 'clips' | 'music' | 'overl
 
 export async function deleteVideoProject(p: VideoProject) {
   await db.videoProjects.delete(p.id)
+  await unlinkVideo(p.id)
   // Only clips no other project, design or product uses are removed.
   await releaseMedia(projectMediaIds(p))
 }

@@ -1,11 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, Clapperboard, Film, GalleryHorizontal, Heart, Image as ImageIcon, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
+import { ArrowRight, Clapperboard, Film, GalleryHorizontal, Heart, Image as ImageIcon, MessageSquareHeart, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Decor, MediaImage } from '../components/ui'
 import { db } from '../db/db'
 import { usePreferences } from '../hooks/usePreferences'
-import { formatPrice, relativeTime } from '../lib/format'
+import { formatDate, formatPrice, relativeTime } from '../lib/format'
+import { parseDay, todayKey } from '../content/store'
+import { PLAN_STATUSES, type ContentPlan } from '../content/types'
+import { STATUS_STYLE, TYPE_EMOJI } from '../content/ui/planStyle'
 import { suggestIdeas } from '../lib/ideas'
 import { isLowStock, mainPhoto } from '../lib/products'
 import { getTemplatePrefs } from '../design/store'
@@ -39,6 +42,7 @@ export default function Home() {
       favorites: await db.assets.filter((a) => a.favorite).limit(8).toArray(),
       designs: await db.designs.orderBy('updatedAt').reverse().toArray(),
       videos: await db.videoProjects.count(),
+      plans: await db.plans.toArray(),
       templatePrefs: await getTemplatePrefs(),
     }
   }, [])
@@ -88,19 +92,24 @@ export default function Home() {
           <QuickAction to="/studio?format=reel-cover" icon={<Clapperboard className="size-6" />} label="Create Reel Cover" tone="bg-sky-light" />
           <QuickAction to="/studio?tab=videos&new=video" icon={<Film className="size-6" />} label="Edit Video" tone="bg-peach-light" />
           <QuickAction to="/products?new=1" icon={<PackagePlus className="size-6" />} label="Add Product" tone="bg-butter-light" />
+          <QuickAction to="/captions" icon={<MessageSquareHeart className="size-6" />} label="Write Caption" tone="bg-lavender" />
         </div>
       </section>
 
       {/* Stats — all from stored data */}
-      <section aria-label="Studio at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <section aria-label="Studio at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Designs created" value={data ? data.designs.length : null} decor="sparkle" />
         <Stat label="Videos" value={data?.videos ?? null} decor="star" />
-        <Stat label="Ready to publish" value={data ? data.designs.filter((d) => d.status === 'ready').length : null} decor="star" />
-        <Stat label="Marked published" value={data ? data.designs.filter((d) => d.status === 'published').length : null} decor="flower" />
+        <Stat label="Designs ready" value={data ? data.designs.filter((d) => d.status === 'ready').length : null} decor="star" />
+        <Stat label="Scheduled posts" value={data ? data.plans.filter((p) => p.status === 'scheduled').length : null} decor="cloud" />
+        <Stat label="Published posts" value={data ? data.plans.filter((p) => p.status === 'published').length : null} decor="flower" hint="from your planner" />
         <Stat label="Active products" value={data ? active.length : null} decor="mushroom" />
         <Stat label="Low stock" value={data ? low.length : null} decor="heart" hint={`≤ ${prefs.lowStockThreshold} left`} warn={low.length > 0} />
         <Stat label="Brand assets" value={data?.assets ?? null} decor="ribbon" />
       </section>
+
+      {/* Upcoming schedule */}
+      {data && <Upcoming plans={data.plans} />}
 
       {/* Recent designs & drafts */}
       {data && (designs.length > 0 ? (
@@ -202,6 +211,37 @@ export default function Home() {
         </section>
       )}
     </div>
+  )
+}
+
+function Upcoming({ plans }: { plans: ContentPlan[] }) {
+  const today = todayKey()
+  const next = plans.filter((p) => p.date && p.date >= today && p.status !== 'published')
+    .sort((a, b) => a.date!.localeCompare(b.date!) || (a.time ?? '99').localeCompare(b.time ?? '99')).slice(0, 5)
+  const overdue = plans.filter((p) => p.date && p.date < today && p.status !== 'published').length
+  return (
+    <section className="card p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-semibold">Upcoming content</h2>
+        <Link to="/planner?view=list" className="flex items-center gap-1 font-display text-[0.85rem] text-cocoa hover:underline">Open planner <ArrowRight className="size-4" /></Link>
+      </div>
+      {overdue > 0 && <p className="mb-2 text-[0.82rem] text-danger">{overdue} planned post{overdue === 1 ? ' is' : 's are'} past {overdue === 1 ? 'its' : 'their'} date — <Link className="underline" to="/planner?view=list">check the list</Link>.</p>}
+      {next.length === 0
+        ? <p className="grid-paper rounded-2xl px-4 py-6 text-center text-ink-soft">Nothing scheduled yet. <Link to="/planner" className="text-cocoa underline">Plan your next post</Link>.</p>
+        : (
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {next.map((p) => (
+              <li key={p.id}>
+                <Link to={`/planner?edit=${p.id}`} className="block h-full rounded-2xl bg-cream px-3.5 py-2.5 ring-1 ring-cocoa/10 transition hover:bg-petal/50">
+                  <span className="block text-[0.72rem] text-cocoa">{p.date === today ? 'Today' : formatDate(parseDay(p.date!).getTime(), { weekday: 'short', day: 'numeric', month: 'short' })}{p.time ? ` · ${p.time}` : ''}</span>
+                  <span className="mt-0.5 line-clamp-2 font-display text-[0.9rem] text-cocoa-deep">{TYPE_EMOJI[p.type]} {p.title || 'Untitled post'}</span>
+                  <span className={`mt-1 inline-block rounded-full px-2 text-[0.68rem] ${STATUS_STYLE[p.status]}`}>{PLAN_STATUSES.find((x) => x.id === p.status)?.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
   )
 }
 

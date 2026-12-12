@@ -1,3 +1,4 @@
+import { unlinkDesign } from '../content/store'
 import { db, uid } from '../db/db'
 import type { BrandStyle, ID, Product } from '../db/types'
 import { formatPrice } from '../lib/format'
@@ -189,6 +190,7 @@ export async function deleteDesign(d: Design) {
     await db.designs.delete(d.id)
     await db.designVersions.where('designId').equals(d.id).delete()
   })
+  await unlinkDesign(d.id)
   await releaseMedia([...pagesMediaIds(d.pages), ...versions.flatMap((v) => [...pagesMediaIds(v.snapshot.pages)])])
 }
 

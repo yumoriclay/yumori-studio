@@ -5,6 +5,7 @@ import { Button, Decor } from '../components/ui'
 import { useCustomFonts } from '../hooks/useCustomFonts'
 import { seedIfNeeded } from '../lib/seed'
 import { AppShell } from './AppShell'
+import { useReminders } from '../content/useReminders'
 import Home from '../pages/Home'
 
 // Sections load on demand so the dashboard stays light.
@@ -14,6 +15,14 @@ const Settings = lazy(() => import('../pages/Settings'))
 const DesignStudio = lazy(() => import('../pages/DesignStudio'))
 const DesignEditor = lazy(() => import('../pages/DesignEditor'))
 const VideoEditor = lazy(() => import('../pages/VideoEditor'))
+const Planner = lazy(() => import('../pages/Planner'))
+const Captions = lazy(() => import('../pages/Captions'))
+
+/** Plan reminders work on every screen, editors included. */
+function Reminders() {
+  useReminders()
+  return null
+}
 
 function Loading() {
   return (
@@ -49,6 +58,7 @@ export default function App() {
   }
   return (
     <FeedbackProvider>
+      <Reminders />
       <Suspense fallback={<Loading />}>
         <Routes>
           {/* The editor is full-screen, outside the app frame. */}
@@ -60,6 +70,8 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/studio" element={<DesignStudio />} />
+                  <Route path="/planner" element={<Planner />} />
+                  <Route path="/captions" element={<Captions />} />
                   <Route path="/products" element={<Products />} />
                   <Route path="/assets" element={<BrandAssets />} />
                   <Route path="/settings" element={<Settings />} />

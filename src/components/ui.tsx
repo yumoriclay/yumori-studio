@@ -1,6 +1,6 @@
 import { Loader2, Search, X } from 'lucide-react'
 import {
-  useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode,
+  cloneElement, isValidElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode,
 } from 'react'
 import { decorSvg, type DecorId } from '../brand/decor'
 import type { ID } from '../db/types'
@@ -145,11 +145,17 @@ export function Chip({ active, onClick, children, count }: { active?: boolean; o
   )
 }
 
+const FORM_TAGS = new Set(['input', 'textarea', 'select'])
+
 export function Field({ label, hint, children, className = '' }: { label: string; hint?: string; children: ReactNode; className?: string }) {
+  const auto = useId()
+  // A single input/textarea/select child is tied to the label so it has an accessible name.
+  const single = isValidElement<{ id?: string }>(children) && typeof children.type === 'string' && FORM_TAGS.has(children.type) ? children : null
+  const id = single ? (single.props.id ?? auto) : undefined
   return (
     <div className={className}>
-      <span className="label">{label}</span>
-      {children}
+      {single ? <label className="label" htmlFor={id}>{label}</label> : <span className="label">{label}</span>}
+      {single ? cloneElement(single, { id }) : children}
       {hint && <p className="mt-1 text-[0.78rem] text-ink-soft/80">{hint}</p>}
     </div>
   )

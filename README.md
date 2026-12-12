@@ -21,8 +21,8 @@ copied from the website so both apps share one identity.
 | 2 | Template gallery, template designer, full creative editor, PNG/JPG export | **Done** |
 | 3 | Carousel, Story, Reel cover, Resize Design, template duplication | **Done** |
 | 4 | Video Studio (lazy-loaded), MP4 export | **Done** |
-| 5 | Caption Studio, Content Planner, Draft Gallery, campaigns | Next |
-| 6 | Analytics, optional Instagram integration, final optimisation | Planned |
+| 5 | Caption Studio, Content Planner, Draft Gallery, campaigns | **Done** |
+| 6 | Analytics, optional Instagram integration, final optimisation | Next |
 
 Menu sections appear only when they work (`src/app/nav.ts` → `ready`), so there are no placeholder pages.
 
@@ -132,6 +132,35 @@ loaded only when you open the video editor — never on the dashboard or in the 
 - The finished MP4 is built in memory; keep videos short (Reels-length). Max 1 GB per imported file.
 - Needs a browser that can encode H.264 (recent Chrome, Edge, Safari 16.4+). Others get a clear message.
 - iPhone HEVC videos play only where the browser can decode them; otherwise the app says how to fix it.
+
+## What works now (Phase 5 — Captions, Planner, Draft Gallery, Campaigns)
+
+- **Caption Studio** (`/captions`): a built-in caption writer (no AI service, works offline) for 10
+  caption types × Bahasa Indonesia / English / Bilingual × 5 tones (friendly, cute, dreamy
+  storytelling, promotional, minimalist). Pick a product and its details are *copied* into the text
+  (the Product Library is never changed). "Another version" rotates wording; call-to-action ideas
+  can be tapped in; 2,200-character counter. Hashtag suggestions (brand first), saved hashtag groups,
+  caption library with search, filters, favourites, edit, duplicate, delete, and one-tap copy of
+  caption + hashtags. Captions can be attached to a design or sent to the planner.
+- **Hashtag limit**: Instagram was widely reported to cap posts at 5 hashtags from December 2025
+  (some sources still say 30). Suggestions default to 5 and the counter warns above 5.
+- **Content Planner** (`/planner`): month, week and list views; drag posts between days and from the
+  "Ideas & unscheduled" tray; filter by status (Idea, Draft, Ready, Scheduled, Published), format
+  and campaign. Each plan stores title, type, status, date, time, product, linked design and/or
+  video, campaign, caption, hashtags, notes and a reminder. Duplicate and delete with confirmation.
+  Setting a plan to Published can also mark its linked design Published (your choice).
+- **Campaigns**: date range, colour band on the calendar, goal, notes, posts in the campaign with
+  progress. Deleting a campaign keeps its posts.
+- **Reminders**: shown inside the app (and as a system notification if you allow it) while
+  YUMORI STUDIO is open. A web app can't wake itself when closed without a push server, so
+  *Add to my calendar (.ics)* exports upcoming posts with alarms for your phone's calendar.
+- **Draft Gallery** (Design Studio → My designs): All / Drafts / Ready to publish / Published /
+  Favourites / Archived, sort, search names and captions, and a *Details* view with format,
+  template, product, created/modified dates, caption, export history and planner links.
+  The design editor has a **Caption** tab to write, pick or generate the caption and "Plan this post".
+- **Home**: Upcoming content, scheduled and published post counts from the planner, *Write Caption*.
+- Deleting a design, video, product or campaign clears links in plans instead of leaving broken ones.
+- No automatic Instagram posting: you copy the caption and upload the exported file yourself.
 
 ## Data safety rules (enforced in code)
 
