@@ -11,6 +11,8 @@ import Home from '../pages/Home'
 const Products = lazy(() => import('../pages/Products'))
 const BrandAssets = lazy(() => import('../pages/BrandAssets'))
 const Settings = lazy(() => import('../pages/Settings'))
+const DesignStudio = lazy(() => import('../pages/DesignStudio'))
+const DesignEditor = lazy(() => import('../pages/DesignEditor'))
 
 function Loading() {
   return (
@@ -46,17 +48,26 @@ export default function App() {
   }
   return (
     <FeedbackProvider>
-      <AppShell>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/assets" element={<BrandAssets />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Home />} />
-          </Routes>
-        </Suspense>
-      </AppShell>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          {/* The editor is full-screen, outside the app frame. */}
+          <Route path="/studio/d/:id" element={<DesignEditor />} />
+          <Route path="*" element={
+            <AppShell>
+              <Suspense fallback={<Loading />}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/studio" element={<DesignStudio />} />
+                  <Route path="/products" element={<Products />} />
+                  <Route path="/assets" element={<BrandAssets />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="*" element={<Home />} />
+                </Routes>
+              </Suspense>
+            </AppShell>
+          } />
+        </Routes>
+      </Suspense>
     </FeedbackProvider>
   )
 }

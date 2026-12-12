@@ -1,4 +1,4 @@
-import { BACKUP_TABLES, DATA_FORMAT, db } from '../db/db'
+import { BACKUP_TABLES, DATA_FORMAT, THUMB_TABLES, db } from '../db/db'
 import type { MediaRecord } from '../db/types'
 import { createZip, readZip, type ZipInput } from './zip'
 
@@ -21,7 +21,14 @@ export async function exportBackup(onProgress?: Progress, signal?: AbortSignal):
   const files: ZipInput[] = []
   for (const t of BACKUP_TABLES) {
     if (t === 'media') continue
-    tables[t] = await db.table(t).toArray()
+    const rows = await db.table(t).toArray()
+    if ((THUMB_TABLES as readonly string[]).includes(t)) {
+      tables[t] = rows.map((r: { id: string; thumb?: Blob }) => {
+        const { thumb, ...rest } = r
+        if (thumb) files.push({ name: `thumbs/${t}/${r.id}`, data: thumb })
+        return { ...rest, hasThumb: !!thumb }
+      })
+    } else tables[t] = rows
   }
   const mediaMeta: Omit<MediaRecord, 'blob' | 'thumb'>[] = []
   await db.media.each((m) => {
@@ -71,12 +78,24 @@ export async function restoreBackup(file: Blob, onProgress?: Progress): Promise<
     onProgress?.('Reading files', i + 1, metas.length)
   }
 
+  // Thumbnails of designs/versions/templates.
+  const thumbRows = new Map<string, unknown[]>()
+  for (const t of THUMB_TABLES) {
+    const rows = (manifest.tables[t] ?? []) as { id: string; hasThumb?: boolean }[]
+    const out: unknown[] = []
+    for (const { hasThumb, ...r } of rows) {
+      const e = hasThumb ? entries.get(`thumbs/${t}/${r.id}`) : undefined
+      out.push(e ? { ...r, thumb: new Blob([await e.blob.arrayBuffer()], { type: 'image/webp' }) } : r)
+    }
+    thumbRows.set(t, out)
+  }
+
   await db.transaction('rw', BACKUP_TABLES.map((t) => db.table(t)), async () => {
     for (const t of BACKUP_TABLES) await db.table(t).clear()
     await db.media.bulkAdd(media)
     for (const t of BACKUP_TABLES) {
       if (t === 'media') continue
-      const rows = manifest.tables[t]
+      const rows = thumbRows.get(t) ?? manifest.tables[t]
       if (rows?.length) await db.table(t).bulkAdd(rows)
     }
   })

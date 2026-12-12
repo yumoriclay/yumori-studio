@@ -8,6 +8,8 @@ import { updatePreferences, usePreferences } from '../../hooks/usePreferences'
 import { addFontFile, releaseMedia } from '../../lib/media'
 import { useConfirm, useToast } from '../feedback'
 import { Button, Field, IconButton, MediaImage, Modal } from '../ui'
+import { resolveColor } from '../../design/brand'
+import { COLOR_ROLES, COLOR_ROLE_LABEL, type ColorRole } from '../../design/types'
 
 const FONT_ROLES: { key: keyof BrandFonts; label: string; sample: string }[] = [
   { key: 'heading', label: 'Heading', sample: 'New Arrival!' },
@@ -26,7 +28,9 @@ export function BrandStyles() {
   async function duplicate(s: BrandStyle) {
     const now = Date.now()
     const copy = { ...structuredClone(s), id: uid(), name: `${s.name} (copy)`, createdAt: now, updatedAt: now }
-    copy.colors = copy.colors.map((c) => ({ ...c, id: uid() }))
+    const ids = new Map(copy.colors.map((c) => [c.id, uid()]))
+    copy.colors = copy.colors.map((c) => ({ ...c, id: ids.get(c.id)! }))
+    copy.roles = Object.fromEntries(Object.entries(copy.roles ?? {}).map(([r, id]) => [r, id && ids.get(id)]))
     await db.brandStyles.add(copy)
     setSelected(copy.id)
     toast('Brand style duplicated')
@@ -164,6 +168,24 @@ function StyleEditor({ style, active, canDelete, onDuplicate, onDelete }: {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card p-4 sm:p-5">
+        <h3 className="text-lg font-semibold">Template color roles</h3>
+        <p className="mb-3 mt-0.5 text-[0.82rem] text-ink-soft">Brand-aware templates paint each part with a role. Choose which of your colors plays each role. New designs pick this up; existing designs change only when you press “Apply current brand style” in the editor.</p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {COLOR_ROLES.map((r: ColorRole) => (
+            <label key={r} className="flex items-center gap-2.5 rounded-2xl bg-cream px-3 py-2 ring-1 ring-cocoa/10">
+              <span className="size-7 shrink-0 rounded-full ring-1 ring-cocoa/20" style={{ background: resolveColor(style, r) }} />
+              <span className="min-w-0 flex-1 text-[0.82rem]">{COLOR_ROLE_LABEL[r]}</span>
+              <select aria-label={`${COLOR_ROLE_LABEL[r]} color`} className="max-w-[9rem] rounded-lg border border-cocoa/20 bg-white px-1.5 py-1 text-[0.8rem]"
+                value={style.roles?.[r] ?? ''} onChange={(e) => update({ roles: { ...style.roles, [r]: e.target.value || undefined } })}>
+                <option value="">Automatic</option>
+                {style.colors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
       </section>
 
       <section className="card p-4 sm:p-5">

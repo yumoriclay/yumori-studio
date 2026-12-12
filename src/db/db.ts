@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { CustomTemplate, Design, DesignVersion } from '../design/types'
 import type {
   AssetFolder, BrandAsset, BrandStyle, CustomFont, MediaRecord, Product, ProductCategory, SettingRow,
 } from './types'
@@ -8,7 +9,7 @@ import type {
  * (never edit an old one) so existing data upgrades safely.
  * DATA_FORMAT is written into backups so restores can be migrated too.
  */
-export const DATA_FORMAT = 1
+export const DATA_FORMAT = 2
 
 export class StudioDB extends Dexie {
   media!: EntityTable<MediaRecord, 'id'>
@@ -19,6 +20,9 @@ export class StudioDB extends Dexie {
   brandStyles!: EntityTable<BrandStyle, 'id'>
   fonts!: EntityTable<CustomFont, 'id'>
   settings!: EntityTable<SettingRow, 'key'>
+  designs!: EntityTable<Design, 'id'>
+  designVersions!: EntityTable<DesignVersion, 'id'>
+  customTemplates!: EntityTable<CustomTemplate, 'id'>
 
   constructor(name = 'yumori-studio') {
     super(name)
@@ -32,6 +36,25 @@ export class StudioDB extends Dexie {
       fonts: 'id, family, mediaId',
       settings: 'key',
     })
+    // v2 (Phase 2): designs, version history, user templates; brand color roles.
+    this.version(2).stores({
+      designs: 'id, status, favorite, formatId, templateId, updatedAt, createdAt',
+      designVersions: 'id, designId, savedAt',
+      customTemplates: 'id, category, createdAt',
+    }).upgrade(async (tx) => {
+      const names: Record<string, string> = {
+        background: 'cream', surface: 'paper', primary: 'cocoa', deep: 'cocoa deep', text: 'ink',
+        accent: 'blush', accent2: 'lavender', highlight: 'butter', sky: 'soft blue', fresh: 'mint',
+      }
+      await tx.table('brandStyles').toCollection().modify((s: { colors: { id: string; name: string }[]; roles?: Record<string, string> }) => {
+        if (s.roles) return
+        s.roles = {}
+        for (const [role, name] of Object.entries(names)) {
+          const c = s.colors.find((x) => x.name.toLowerCase() === name)
+          if (c) s.roles[role] = c.id
+        }
+      })
+    })
   }
 }
 
@@ -40,7 +63,10 @@ export const db = new StudioDB()
 /** Tables included in backups, in restore order. */
 export const BACKUP_TABLES = [
   'media', 'categories', 'products', 'folders', 'assets', 'brandStyles', 'fonts', 'settings',
+  'designs', 'designVersions', 'customTemplates',
 ] as const
+/** Tables holding binary blobs besides `media` (thumbnails); backed up as files. */
+export const THUMB_TABLES = ['designs', 'designVersions', 'customTemplates'] as const
 export type BackupTable = (typeof BACKUP_TABLES)[number]
 
 export const uid = () =>

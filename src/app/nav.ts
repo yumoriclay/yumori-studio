@@ -18,7 +18,7 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   { path: '/', label: 'Home', icon: Home, ready: true, primaryMobile: true },
-  { path: '/studio', label: 'Design Studio', icon: Sparkles, ready: false, primaryMobile: true },
+  { path: '/studio', label: 'Design Studio', icon: Sparkles, ready: true, primaryMobile: true },
   { path: '/planner', label: 'Content Planner', icon: CalendarHeart, ready: false, primaryMobile: true },
   { path: '/products', label: 'Product Library', icon: Package, ready: true, primaryMobile: true },
   { path: '/captions', label: 'Caption Studio', icon: MessageSquareHeart, ready: false },

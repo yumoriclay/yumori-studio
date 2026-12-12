@@ -1,0 +1,125 @@
+import { body, border, deco, group, heading, logo, mask, page, pattern, photo, pill, script, shape, softShadow, solid, W, type TemplateDef } from './kit'
+
+const F = ['feed-portrait', 'feed-square']
+
+export const sweet: TemplateDef[] = [
+  {
+    id: 'sweet-daily-scallop', name: 'Scallop Spotlight', category: 'Daily Product', collection: 'sweet', formats: F,
+    build: () => page(pattern('background', 'accent', 'dots', 64), [
+      shape('scallop', 150, 150, 780, 780, 'surface', softShadow),
+      photo(205, 205, 670, 670, mask('scallop')),
+      deco('ribbon', 420, 110, 240, 'accent'),
+      deco('flower', 120, 820, 120, 'accent', -12),
+      deco('flower', 860, 240, 90, 'highlight', 14),
+      heading('Your Product Name', 100, 985, 880, { size: 78, bind: 'product.name' }),
+      body('A tiny clay friend, handmade with love.', 140, 1085, 800, { size: 34, paint: { color: '#7d5b59' }, bind: 'product.shortDescription' }),
+      heading('Rp 45.000', 390, 1180, 300, { size: 40, paint: { color: '#fffaf6', role: 'surface' }, bg: pill('primary'), bind: 'product.price' }),
+      logo(930, 1200, 110),
+    ]),
+  },
+  {
+    id: 'sweet-new-bigtype', name: 'Big "NEW" Letters', category: 'New Arrival', collection: 'sweet', formats: F,
+    build: () => page(solid('accent'), [
+      heading('NEW', 40, 40, 1000, { size: 400, weight: 700, paint: { color: '#fde3e0' }, letterSpacing: 10, lineHeight: 1 }),
+      photo(150, 360, 780, 700, { ...mask('rect', 60), ...border('surface', 22), ...softShadow }),
+      script('new arrival!', 90, 300, 400, { size: 96, rotation: -8, align: 'left', paint: { color: '#8a5654', role: 'deep' } }),
+      deco('sparkle', 880, 320, 90, 'surface'),
+      deco('heart', 820, 990, 110, 'surface', 12),
+      heading('Your Product Name', 90, 1110, 900, { size: 72, paint: { color: '#fffaf6', role: 'surface' }, bind: 'product.name' }),
+      body('Now available — limited pieces', 90, 1215, 900, { size: 34, paint: { color: '#8a5654', role: 'deep' } }),
+    ]),
+  },
+  {
+    id: 'sweet-best-rosette', name: 'Rosette Award', category: 'Best Seller', collection: 'sweet', formats: F,
+    build: () => page(solid('background'), [
+      photo(0, 0, W, 1000, mask('rect')),
+      shape('rect', 0, 940, W, 410, 'surface', { radius: 0 }),
+      ...group(
+        shape('scallop', 760, 790, 250, 250, 'highlight', { strokeRole: 'primary', strokeWidth: 6 }),
+        heading('BEST\nSELLER', 775, 862, 220, { size: 44, weight: 700, paint: { color: '#8a5654', role: 'deep' }, lineHeight: 1 }),
+      ),
+      deco('ribbon', 800, 1010, 170, 'accent'),
+      heading('Your Product Name', 80, 1010, 650, { size: 70, align: 'left', bind: 'product.name' }),
+      body('Our most loved little treasure ♡', 80, 1115, 650, { size: 34, align: 'left', paint: { color: '#7d5b59' } }),
+      heading('Rp 45.000', 80, 1195, 300, { size: 40, align: 'left', paint: { color: '#fffaf6', role: 'surface' }, bg: pill('primary'), bind: 'product.price' }),
+      deco('heart', 600, 1200, 70, 'accent', -10),
+    ]),
+  },
+  {
+    id: 'sweet-details-spec', name: 'Spec Card', category: 'Product Details', collection: 'sweet', formats: F,
+    build: () => page(pattern('accent', 'surface', 'dots', 48), [
+      photo(80, 80, 920, 640, { ...mask('rect', 48), ...softShadow }),
+      shape('rect', 80, 760, 920, 510, 'surface', { radius: 48, ...softShadow }),
+      heading('Your Product Name', 130, 800, 820, { size: 62, align: 'left', bind: 'product.name' }),
+      shape('line', 130, 895, 820, 10, null, { strokeRole: 'accent', strokeWidth: 4, dash: true }),
+      body('Material', 130, 930, 300, { size: 30, align: 'left', weight: 800, paint: { color: '#ab706d', role: 'primary' } }),
+      body('Polymer clay, UV resin', 430, 930, 520, { size: 30, align: 'left', bind: 'product.material' }),
+      body('Size', 130, 1010, 300, { size: 30, align: 'left', weight: 800, paint: { color: '#ab706d', role: 'primary' } }),
+      body('approx. 5 × 4.5 cm', 430, 1010, 520, { size: 30, align: 'left', bind: 'product.size' }),
+      body('Color', 130, 1090, 300, { size: 30, align: 'left', weight: 800, paint: { color: '#ab706d', role: 'primary' } }),
+      body('Pink, cream', 430, 1090, 520, { size: 30, align: 'left', bind: 'product.color' }),
+      heading('Rp 45.000', 130, 1170, 320, { size: 40, align: 'left', paint: { color: '#fffaf6', role: 'surface' }, bg: pill('primary'), bind: 'product.price' }),
+      deco('ribbon', 860, 720, 150, 'accent', 10),
+    ]),
+  },
+  {
+    id: 'sweet-custom-open', name: 'Custom Orders Open', category: 'Custom Order', collection: 'sweet', formats: F,
+    build: () => page(solid('background'), [
+      shape('blob', -120, -140, 620, 560, 'accent', { opacity: 0.55 }),
+      shape('blob', 640, 980, 600, 520, 'accent2', { opacity: 0.6 }),
+      script('made just for you', 90, 120, 600, { size: 70, align: 'left', rotation: -4 }),
+      heading('CUSTOM\nORDERS\nOPEN', 90, 210, 560, { size: 120, weight: 700, align: 'left', lineHeight: 0.95 }),
+      photo(560, 300, 440, 440, { ...mask('scallop'), ...softShadow }),
+      deco('ribbon', 690, 250, 180, 'accent'),
+      body('Your idea, sculpted by hand in clay.\nCharms, keychains & tiny figures.', 90, 820, 900, { size: 38, align: 'left' }),
+      heading('DM us to order ♡', 90, 1030, 460, { size: 44, paint: { color: '#fffaf6', role: 'surface' }, bg: pill('primary', 40, 18) }),
+      deco('flower', 880, 1180, 110, 'accent', 10),
+      logo(90, 1170, 120),
+    ]),
+  },
+  {
+    id: 'sweet-promo-burst', name: 'Sale Burst', category: 'Promotion', collection: 'sweet', formats: F,
+    build: () => page(pattern('surface', 'accent', 'stripes', 60), [
+      photo(90, 380, 640, 820, { ...mask('rect', 320), ...border('surface', 18), ...softShadow }),
+      ...group(
+        shape('scallop', 600, 120, 400, 400, 'primary', { rotation: 8 }),
+        heading('20%\nOFF', 650, 210, 300, { size: 108, weight: 700, paint: { color: '#fffaf6', role: 'surface' }, lineHeight: 0.92, rotation: 8 }),
+      ),
+      script('sweet deal!', 90, 160, 500, { size: 96, align: 'left', rotation: -6, paint: { color: '#8a5654', role: 'deep' } }),
+      heading('use code YUMORI', 640, 1020, 380, { size: 36, paint: { color: '#8a5654', role: 'deep' }, bg: pill('highlight', 26, 16), rotation: -4 }),
+      body('Valid until 31 Dec', 640, 1110, 380, { size: 30 }),
+      deco('heart', 820, 620, 120, 'accent', 15),
+      deco('sparkle', 740, 820, 70, 'highlight'),
+    ]),
+  },
+  {
+    id: 'sweet-announce-banner', name: 'Ribbon Banner News', category: 'Announcement', collection: 'sweet', formats: F,
+    build: () => page(solid('accent'), [
+      shape('rect', 70, 70, 940, 1210, 'surface', { radius: 60, ...softShadow }),
+      shape('rect', 100, 100, 880, 1150, null, { radius: 44, strokeRole: 'accent', strokeWidth: 4, dash: true }),
+      deco('ribbon', 380, 40, 320, 'accent'),
+      script('little announcement', 140, 280, 800, { size: 78 }),
+      heading('Shop Update', 140, 380, 800, { size: 120 }),
+      shape('line', 340, 530, 400, 10, null, { strokeRole: 'accent', strokeWidth: 6 }),
+      body('Write your news here — a new collection, holiday hours or a special event. Keep it short and sweet!', 170, 590, 740, { size: 40, lineHeight: 1.45 }),
+      heading('SAT · 20 DEC', 330, 900, 420, { size: 48, paint: { color: '#fffaf6', role: 'surface' }, bg: pill('primary', 40, 18) }),
+      deco('flower', 150, 1080, 120, 'accent', -10),
+      deco('flower', 820, 1090, 100, 'highlight', 12),
+      logo(480, 1080, 120),
+    ]),
+  },
+  {
+    id: 'sweet-love-bubble', name: 'Review Bubble', category: 'Customer Love', collection: 'sweet', formats: F,
+    build: () => page(pattern('background', 'accent', 'dots', 70), [
+      shape('rect', 90, 150, 900, 640, 'surface', { radius: 70, ...softShadow }),
+      shape('heart', 180, 750, 90, 80, 'surface'),
+      deco('star', 330, 200, 70, 'highlight'), deco('star', 410, 200, 70, 'highlight'), deco('star', 490, 200, 70, 'highlight'), deco('star', 570, 200, 70, 'highlight'), deco('star', 650, 200, 70, 'highlight'),
+      script('“', 120, 150, 120, { size: 200, paint: { color: '#f8bbb9', role: 'accent' } }),
+      body('It is even cuter in person! The packaging was so pretty and it arrived safely. Thank you!', 160, 310, 760, { size: 46, lineHeight: 1.4, weight: 700, paint: { color: '#8a5654', role: 'deep' } }),
+      script('— @happy.customer', 420, 640, 520, { size: 58, align: 'right' }),
+      photo(620, 850, 380, 380, { ...mask('circle'), ...border('surface', 16), ...softShadow }),
+      heading('Customer Love', 90, 930, 520, { size: 80, align: 'left' }),
+      body('Thank you for every kind word ♡', 90, 1130, 520, { size: 32, align: 'left' }),
+    ]),
+  },
+]

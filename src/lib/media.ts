@@ -1,5 +1,6 @@
 import { db, uid } from '../db/db'
 import type { ID, MediaRecord } from '../db/types'
+import type { Page } from '../design/types'
 
 export const MAX_IMAGE_BYTES = 60 * 1024 * 1024
 export const MAX_FONT_BYTES = 15 * 1024 * 1024
@@ -90,7 +91,25 @@ export async function isMediaReferenced(id: ID): Promise<boolean> {
   if (await db.fonts.where('mediaId').equals(id).count()) return true
   let used = false
   await db.products.each((p) => { if (p.photos.some((ph) => ph.mediaId === id)) used = true })
-  return used
+  if (used) return true
+  // Designs, saved versions and custom templates keep their photos alive.
+  for (const t of [db.designs, db.designVersions, db.customTemplates] as const) {
+    await (t as typeof db.designs).each((d) => {
+      const pages = 'snapshot' in d ? (d as unknown as { snapshot: { pages: Page[] } }).snapshot.pages : d.pages
+      if (!used && pagesMediaIds(pages).has(id)) used = true
+    })
+    if (used) return true
+  }
+  return false
+}
+
+export function pagesMediaIds(pages: Page[]): Set<ID> {
+  const ids = new Set<ID>()
+  for (const p of pages) {
+    if (p.background.kind === 'image') ids.add(p.background.mediaId)
+    for (const e of p.elements) if (e.type === 'image' && e.mediaId) ids.add(e.mediaId)
+  }
+  return ids
 }
 
 /** Deletes media that nothing references any more. Call after removing a reference. */

@@ -134,6 +134,8 @@ export interface BrandStyle {
   id: ID
   name: string
   colors: BrandColor[]
+  /** Which palette color plays which role in brand-aware templates (role → color id). */
+  roles?: Partial<Record<string, ID>>
   fonts: BrandFonts
   logoAssetId: ID | null
   watermarkAssetId: ID | null

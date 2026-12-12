@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, Heart, ImagePlus, PackagePlus, Palette, Upload } from 'lucide-react'
+import { ArrowRight, Clapperboard, Heart, Image as ImageIcon, PackagePlus, Smartphone, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Decor, MediaImage } from '../components/ui'
@@ -8,6 +8,12 @@ import { usePreferences } from '../hooks/usePreferences'
 import { formatPrice, relativeTime } from '../lib/format'
 import { suggestIdeas } from '../lib/ideas'
 import { isLowStock, mainPhoto } from '../lib/products'
+import { getTemplatePrefs } from '../design/store'
+import { TEMPLATES } from '../design/templates'
+import { useBlobUrl, useTemplateThumb } from '../design/templateThumbs'
+import type { Design } from '../design/types'
+import { activeBrandStyle } from '../design/store'
+import type { TemplateDef } from '../design/templates'
 
 function greeting(h: number) {
   if (h < 11) return 'Good morning'
@@ -31,6 +37,8 @@ export default function Home() {
       products,
       assets: await db.assets.count(),
       favorites: await db.assets.filter((a) => a.favorite).limit(8).toArray(),
+      designs: await db.designs.orderBy('updatedAt').reverse().toArray(),
+      templatePrefs: await getTemplatePrefs(),
     }
   }, [])
 
@@ -40,6 +48,14 @@ export default function Home() {
   const recent = [...active].sort((a, b) => b.createdAt - a.createdAt).slice(0, 6)
   const ideas = suggestIdeas(products, prefs.lowStockThreshold)
   const hour = new Date().getHours()
+  const designs = (data?.designs ?? []).filter((d) => d.status !== 'archived')
+  const recentDesigns = designs.slice(0, 6)
+  const drafts = designs.filter((d) => d.status === 'draft').slice(0, 6)
+  const uses = data?.templatePrefs.uses ?? {}
+  const favT = data?.templatePrefs.favorites ?? []
+  // Most used first, then favorites; until something is used, a few starters.
+  const topTemplates = [...new Set([...Object.entries(uses).sort((a, b) => b[1] - a[1]).map(([id]) => id), ...favT])]
+    .map((id) => TEMPLATES.find((t) => t.id === id)).filter(Boolean).slice(0, 4) as TemplateDef[]
 
   return (
     <div className="space-y-7">
@@ -65,22 +81,50 @@ export default function Home() {
       <section aria-labelledby="qa">
         <h2 id="qa" className="sr-only">Quick actions</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <QuickAction to="/products?new=1" icon={<PackagePlus className="size-6" />} label="Add Product" tone="bg-petal" />
-          <QuickAction to="/assets" icon={<Upload className="size-6" />} label="Upload Brand Asset" tone="bg-lavender-light" />
-          <QuickAction to="/assets?tab=styles" icon={<Palette className="size-6" />} label="Brand Colors & Fonts" tone="bg-butter-light" />
-          {active.length === 0
-            ? <QuickAction to="/settings#import" icon={<ImagePlus className="size-6" />} label="Import Website Products" tone="bg-sky-light" />
-            : <QuickAction to="/products" icon={<ImagePlus className="size-6" />} label="Product Library" tone="bg-sky-light" />}
+          <QuickAction to="/studio?format=feed-portrait" icon={<ImageIcon className="size-6" />} label="Create Feed Post" tone="bg-petal" />
+          <QuickAction to="/studio?format=story" icon={<Smartphone className="size-6" />} label="Create Story" tone="bg-lavender-light" />
+          <QuickAction to="/studio?format=reel-cover" icon={<Clapperboard className="size-6" />} label="Create Reel Cover" tone="bg-sky-light" />
+          <QuickAction to="/products?new=1" icon={<PackagePlus className="size-6" />} label="Add Product" tone="bg-butter-light" />
         </div>
       </section>
 
       {/* Stats — all from stored data */}
-      <section aria-label="Studio at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Studio at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Stat label="Designs created" value={data ? data.designs.length : null} decor="sparkle" />
+        <Stat label="Ready to publish" value={data ? data.designs.filter((d) => d.status === 'ready').length : null} decor="star" />
+        <Stat label="Marked published" value={data ? data.designs.filter((d) => d.status === 'published').length : null} decor="flower" />
         <Stat label="Active products" value={data ? active.length : null} decor="mushroom" />
         <Stat label="Low stock" value={data ? low.length : null} decor="heart" hint={`≤ ${prefs.lowStockThreshold} left`} warn={low.length > 0} />
-        <Stat label="Archived products" value={data ? products.length - active.length : null} decor="cloud" />
         <Stat label="Brand assets" value={data?.assets ?? null} decor="ribbon" />
       </section>
+
+      {/* Recent designs & drafts */}
+      {data && (designs.length > 0 ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <DesignStrip title="Recent designs" designs={recentDesigns} link="/studio?tab=designs" />
+          <DesignStrip title="Saved drafts" designs={drafts} link="/studio?tab=designs" empty="No drafts — everything is ready or published." />
+        </div>
+      ) : (
+        <section className="card flex flex-col items-center gap-3 p-6 text-center sm:flex-row sm:text-left">
+          <Decor id="sparkle" className="size-12 shrink-0" />
+          <div className="flex-1">
+            <h2 className="text-lg font-semibold">Your first design is a click away</h2>
+            <p className="text-[0.88rem] text-ink-soft">Pick a YUMORI template, drop in a product photo, and export it for Instagram.</p>
+          </div>
+          <Link to="/studio" className="inline-flex h-11 items-center gap-2 rounded-full bg-cocoa px-5 font-display text-white shadow-stamp hover:bg-cocoa-deep"><Sparkles className="size-4" />Open Design Studio</Link>
+        </section>
+      ))}
+
+      {/* Template shortcuts */}
+      {topTemplates.length > 0 && (
+        <section className="card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Your go-to templates</h2>
+            <Link to="/studio" className="flex items-center gap-1 font-display text-[0.85rem] text-cocoa hover:underline">All templates <ArrowRight className="size-4" /></Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">{topTemplates.map((t) => <TemplateShortcut key={t.id} t={t} />)}</ul>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
         {/* Recently added products */}
@@ -157,6 +201,48 @@ export default function Home() {
   )
 }
 
+function DesignStrip({ title, designs, link, empty }: { title: string; designs: Design[]; link: string; empty?: string }) {
+  return (
+    <section className="card p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <Link to={link} className="flex items-center gap-1 font-display text-[0.85rem] text-cocoa hover:underline">See all <ArrowRight className="size-4" /></Link>
+      </div>
+      {designs.length === 0 ? <p className="py-4 text-center text-[0.85rem] text-ink-soft">{empty}</p> : (
+        <ul className="grid grid-cols-3 gap-3">{designs.map((d) => <DesignThumb key={d.id} d={d} />)}</ul>
+      )}
+    </section>
+  )
+}
+
+function DesignThumb({ d }: { d: Design }) {
+  const url = useBlobUrl(d.thumb)
+  return (
+    <li>
+      <Link to={`/studio/d/${d.id}`} className="group block">
+        <div className="grid aspect-[4/5] place-items-center overflow-hidden rounded-2xl bg-cream ring-1 ring-cocoa/10 transition group-hover:shadow-soft">
+          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <Sparkles className="size-6 text-blush" />}
+        </div>
+        <p className="mt-1.5 truncate font-display text-[0.82rem] text-cocoa-deep">{d.name}</p>
+        <p className="text-[0.72rem] text-ink-soft">{relativeTime(d.updatedAt)}</p>
+      </Link>
+    </li>
+  )
+}
+
+function TemplateShortcut({ t }: { t: TemplateDef }) {
+  const style = useLiveQuery(async () => (await activeBrandStyle()) ?? null, [])
+  const url = useTemplateThumb(style === undefined ? null : t, 'feed-portrait', style ?? undefined, 300)
+  return (
+    <li>
+      <Link to={`/studio?template=${t.id}`} className="group block">
+        {url ? <img src={url} alt="" className="aspect-[4/5] w-full rounded-2xl object-cover ring-1 ring-cocoa/10 transition group-hover:shadow-soft" /> : <div className="skeleton aspect-[4/5] rounded-2xl" />}
+        <p className="mt-1.5 truncate font-display text-[0.82rem] text-cocoa-deep">{t.name}</p>
+      </Link>
+    </li>
+  )
+}
+
 function QuickAction({ to, icon, label, tone }: { to: string; icon: ReactNode; label: string; tone: string }) {
   return (
     <Link to={to} className={`group flex items-center gap-3 rounded-3xl ${tone} px-4 py-4 ring-1 ring-cocoa/10 transition hover:-translate-y-0.5 hover:shadow-soft`}>
@@ -166,7 +252,7 @@ function QuickAction({ to, icon, label, tone }: { to: string; icon: ReactNode; l
   )
 }
 
-function Stat({ label, value, decor, hint, warn }: { label: string; value: number | null; decor: 'mushroom' | 'heart' | 'cloud' | 'ribbon'; hint?: string; warn?: boolean }) {
+function Stat({ label, value, decor, hint, warn }: { label: string; value: number | null; decor: 'mushroom' | 'heart' | 'cloud' | 'ribbon' | 'sparkle' | 'star' | 'flower'; hint?: string; warn?: boolean }) {
   return (
     <div className="card relative overflow-hidden px-4 py-4">
       <Decor id={decor} className="absolute -right-2 -top-2 w-12 opacity-60" />

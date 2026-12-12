@@ -1,4 +1,5 @@
 import { DECOR, DECOR_IDS, decorSvg } from '../brand/decor'
+import { DEFAULT_ROLE_NAMES } from '../design/brand'
 import { db, uid } from '../db/db'
 import { DEFAULT_PREFERENCES, type AssetKind, type BrandStyle, type ID, type Preferences } from '../db/types'
 import { addImage } from './media'
@@ -28,14 +29,17 @@ const DEFAULT_CATEGORIES = ['Yumori Collection', 'Phone Charm', 'Keychain', 'Pin
 export function defaultBrandStyle(logoAssetId: ID | null, watermarkAssetId: ID | null): BrandStyle {
   const now = Date.now()
   const c = (name: string, hex: string) => ({ id: uid(), name, hex })
-  return {
-    id: uid(),
-    name: 'YUMORI CLAY · Classic',
-    colors: [
+  const colors = [
       c('Cream', '#fdf2ea'), c('Paper', '#fffaf6'), c('Cocoa', '#ab706d'), c('Cocoa Deep', '#8a5654'),
       c('Ink', '#5b3a39'), c('Blush', '#f8bbb9'), c('Petal', '#fde3e0'), c('Lavender', '#d9d0f0'),
       c('Soft Blue', '#cfe3f3'), c('Butter', '#fbe7a1'), c('Peach', '#f8cdb3'), c('Mint', '#d3e6cc'),
-    ],
+  ]
+  const roles = Object.fromEntries(Object.entries(DEFAULT_ROLE_NAMES).map(([role, name]) => [role, colors.find((x) => x.name === name)!.id]))
+  return {
+    id: uid(),
+    name: 'YUMORI CLAY · Classic',
+    colors,
+    roles,
     fonts: { heading: 'Fredoka Variable', body: 'Nunito Variable', accent: 'Caveat Variable' },
     logoAssetId, watermarkAssetId, createdAt: now, updatedAt: now,
   }

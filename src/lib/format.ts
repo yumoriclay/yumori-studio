@@ -28,3 +28,7 @@ export function relativeTime(ts: number): string {
 export function normalize(s: string) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
+
+export function formatDateTime(ts: number) {
+  return new Date(ts).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
