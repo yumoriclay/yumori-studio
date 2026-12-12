@@ -100,6 +100,10 @@
     @apply w-full rounded-2xl border border-cocoa/20 bg-white/80 px-3.5 py-2.5 text-[0.95rem] text-ink
       placeholder:text-ink-soft/50 transition focus:border-cocoa/50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blush/40;
   }
+  /* Mobile browsers give date/time inputs a wide built-in minimum; let them shrink to their column. */
+  .field { min-width: 0; }
+  input[type='date'].field, input[type='time'].field { min-width: 0; max-width: 100%; }
+  label:has(> .field), label:has(> input[type='date']) { min-width: 0; }
   .label {
     @apply mb-1.5 block font-display text-[0.82rem] font-medium text-cocoa-deep;
   }

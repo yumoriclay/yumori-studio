@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Copy, ExternalLink, Library, Link2, Trash2, Unlink, Wand2 } from 'lucide-react'
+import { BarChart3, Copy, ExternalLink, Library, Link2, Trash2, Unlink, Wand2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Select } from '../../components/controls'
@@ -88,10 +88,11 @@ export function PlanEditor({ plan, onClose, isNew }: { plan: ContentPlan | null;
       footer={<>
         {!isNew && <Button variant="ghost" className="mr-auto text-danger" icon={<Trash2 className="size-4" />} onClick={async () => {
           if (await confirm({ title: `Delete "${p.title || 'this plan'}"?`, message: 'Only the plan is removed. Linked designs, videos and captions stay in your studio.', confirmLabel: 'Delete', danger: true })) {
-            await db.plans.delete(p.id); toast('Plan deleted'); onClose()
+            await db.plans.delete(p.id); await db.postResults.where('planId').equals(p.id).modify({ planId: null }); toast('Plan deleted'); onClose()
           }
         }}>Delete</Button>}
         {!isNew && <Button variant="outline" icon={<Copy className="size-4" />} onClick={async () => { await savePlan(p); await duplicatePlan(p); toast('Plan duplicated'); onClose() }}>Duplicate</Button>}
+        {!isNew && p.status === 'published' && <Button variant="outline" icon={<BarChart3 className="size-4" />} onClick={() => void openWork(`/analytics?plan=${p.id}`)}>Add results</Button>}
         <Button variant="ghost" onClick={onClose}>Cancel</Button>
         <Button onClick={() => void save()}>{isNew ? 'Add to planner' : 'Save'}</Button>
       </>}>

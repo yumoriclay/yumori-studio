@@ -22,7 +22,7 @@ copied from the website so both apps share one identity.
 | 3 | Carousel, Story, Reel cover, Resize Design, template duplication | **Done** |
 | 4 | Video Studio (lazy-loaded), MP4 export | **Done** |
 | 5 | Caption Studio, Content Planner, Draft Gallery, campaigns | **Done** |
-| 6 | Analytics, optional Instagram integration, final optimisation | Next |
+| 6 | Analytics, optional Instagram integration layer, backup improvements, final testing | **Done** |
 
 Menu sections appear only when they work (`src/app/nav.ts` → `ready`), so there are no placeholder pages.
 
@@ -161,6 +161,31 @@ loaded only when you open the video editor — never on the dashboard or in the 
 - **Home**: Upcoming content, scheduled and published post counts from the planner, *Write Caption*.
 - Deleting a design, video, product or campaign clears links in plans instead of leaving broken ones.
 - No automatic Instagram posting: you copy the caption and upload the exported file yourself.
+
+## What works now (Phase 6 — Analytics, Instagram layer, backups)
+
+- **Analytics** (`/analytics`): numbers you type in from *View insights* (reach, impressions/views,
+  likes, comments, saves, shares, Reel plays, profile visits, follows) and follower counts you write
+  down. An empty box means "not recorded" and is never counted as zero; nothing is estimated.
+  - Period presets (7/30/90 days, this month, last month, all time), source switch
+    (*Entered by me* / *Imported* / *Both*, with a double-count warning) and format filter.
+  - Summary tiles, follower line chart, weekly reach chart, format comparison, top posts
+    (by engagement rate, reach, saves, likes or shares), weekly and monthly report tables.
+    Every chart has hover/keyboard tooltips and a "Show as table" view.
+  - Engagement rate = (likes + comments + saves + shares) ÷ reach × 100, pooled across posts.
+  - **CSV import** from Meta Business Suite (Insights → Content → Export): columns are matched
+    automatically (English and Indonesian headers) and can be changed; posts already imported are
+    skipped; each file can be removed again. Imported rows stay separate from manual ones.
+  - **CSV export** of all entries and follower counts.
+  - A published plan in the Content Planner has an **Add results** button.
+- **Instagram connection** (Settings → Instagram connection): explains what an official connection
+  needs. Not connected in this version; no automatic publishing. `src/integrations/instagram.ts`
+  is the prepared interface: data from it would be stored with `source: 'instagram'`, and a small
+  server (not this browser app) must hold the Meta app secret and access token.
+- **Backups**: Home reminds you when you have never backed up, or the last backup is over 7 days
+  old with changes since. Restoring offers *Save current data first* before replacing anything.
+- **Performance**: every section except Home is lazy-loaded; the video engine loads only in the
+  video editor (checked: the dashboard requests no video code).
 
 ## Data safety rules (enforced in code)
 

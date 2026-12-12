@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Archive, Download, HardDrive, PackagePlus, RotateCcw, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { Archive, Camera, Download, ExternalLink, HardDrive, PackagePlus, RotateCcw, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useConfirm, useToast } from '../components/feedback'
 import { Button, Field, Modal, PageHeader, ProgressBar } from '../components/ui'
@@ -9,6 +9,7 @@ import { backupFileName, downloadBlob, exportBackup, inspectBackup, restoreBacku
 import { fetchCatalog, importCatalog } from '../lib/catalogImport'
 import { formatBytes } from '../lib/media'
 import { ensureBuiltInAssets } from '../lib/seed'
+import { INSTAGRAM_REQUIREMENTS, INSTAGRAM_SOURCES, getInstagramConnector } from '../integrations/instagram'
 
 function Section({ id, icon, title, children, desc }: { id?: string; icon: ReactNode; title: string; desc?: string; children: ReactNode }) {
   return (
@@ -57,6 +58,7 @@ export default function Settings() {
         </Section>
         <StorageSection />
         <BackupSection />
+        <InstagramSection />
         <Section id="import" icon={<PackagePlus className="size-5" />} title="Import from the YUMORI CLAY website"
           desc="Copy the products listed on your website (names, prices, descriptions and photos) into the Product Library. Products already in the library (same SKU) are skipped, so your edits are never overwritten.">
           <CatalogImport />
@@ -143,6 +145,7 @@ function BackupSection() {
   const [pending, setPending] = useState<{ file: File; counts: Record<string, number>; exportedAt: string } | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const lastBackup = useLiveQuery(() => db.settings.get('lastBackupAt'), [])
+  const [safety, setSafety] = useState<'idle' | 'busy' | 'done'>('idle')
 
   async function doExport() {
     abort.current = new AbortController()
@@ -164,6 +167,7 @@ function BackupSection() {
     if (!file) return
     try {
       const { manifest, counts } = await inspectBackup(file)
+      setSafety('idle')
       setPending({ file, counts, exportedAt: manifest.exportedAt })
     } catch (e) {
       toast((e as Error).message, 'error')
@@ -172,7 +176,7 @@ function BackupSection() {
 
   async function doRestore() {
     if (!pending) return
-    const ok = await confirm({ title: 'Replace all current data?', message: 'Everything currently in the studio will be replaced by this backup. Consider downloading a backup of the current data first.', confirmLabel: 'Restore backup', danger: true })
+    const ok = await confirm({ title: 'Replace all current data?', message: safety === 'done' ? 'Everything currently in the studio will be replaced by this backup. Your current data was saved to a file first.' : 'Everything currently in the studio will be replaced by this backup. You have not saved the current data — it cannot be brought back after this.', confirmLabel: 'Restore backup', danger: true })
     if (!ok) return
     const file = pending.file
     setPending(null)
@@ -205,7 +209,15 @@ function BackupSection() {
         </div>
       )}
       <Modal open={!!pending} onClose={() => setPending(null)} title="Restore this backup?" size="sm"
-        footer={<><Button variant="ghost" onClick={() => setPending(null)}>Cancel</Button><Button onClick={doRestore}>Continue</Button></>}>
+        footer={<>
+          <Button variant="ghost" onClick={() => setPending(null)}>Cancel</Button>
+          <Button variant="outline" icon={<Download className="size-4" />} disabled={safety === 'busy'} onClick={async () => {
+            setSafety('busy')
+            try { downloadBlob(await exportBackup(() => {}), backupFileName().replace('.zip', '-before-restore.zip')); await db.settings.put({ key: 'lastBackupAt', value: Date.now() }); setSafety('done') }
+            catch (e) { toast(`Backup failed: ${(e as Error).message}`, 'error'); setSafety('idle') }
+          }}>{safety === 'busy' ? 'Saving…' : safety === 'done' ? 'Current data saved ✓' : 'Save current data first'}</Button>
+          <Button onClick={doRestore}>Restore</Button>
+        </>}>
         {pending && (
           <div className="space-y-2 text-[0.9rem]">
             <p>Made on <b>{new Date(pending.exportedAt).toLocaleString('en-GB')}</b>. It contains:</p>
@@ -241,5 +253,28 @@ function CatalogImport() {
       <Button variant="outline" onClick={run} disabled={!count}>Import {count ? `${count} products` : 'products'}</Button>
       <span className="text-[0.8rem] text-ink-soft">Snapshot taken from the website on 11 Dec 2026. Stock is left empty for you to fill in.</span>
     </div>
+  )
+}
+
+function InstagramSection() {
+  const connected = getInstagramConnector() !== null
+  return (
+    <Section id="instagram" icon={<Camera className="size-5" />} title="Instagram connection"
+      desc="Optional. The studio works fully without it: export your designs and post them from the Instagram app.">
+      <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-cream px-3 py-1 text-[0.85rem]">
+        <span className={`size-2 rounded-full ${connected ? 'bg-[#5d8a52]' : 'bg-ink-soft/50'}`} aria-hidden />
+        {connected ? 'Connected' : 'Not connected'}
+      </p>
+      <p className="mb-2 text-[0.88rem] text-ink-soft">Automatic numbers in Analytics would need all of these:</p>
+      <ul className="mb-3 list-disc space-y-1.5 pl-5 text-[0.86rem]">
+        {INSTAGRAM_REQUIREMENTS.map((r) => <li key={r}>{r}</li>)}
+      </ul>
+      <p className="mb-3 text-[0.86rem] text-ink-soft">
+        This version does not connect to Instagram and does not post for you. Analytics uses numbers you type in or import from Meta Business Suite, and imported Instagram data would be kept separate from them.
+      </p>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.82rem]">
+        {INSTAGRAM_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-cocoa hover:underline">{s.label} <ExternalLink className="size-3.5" /></a>)}
+      </div>
+    </Section>
   )
 }

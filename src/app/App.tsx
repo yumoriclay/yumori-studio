@@ -17,6 +17,7 @@ const DesignEditor = lazy(() => import('../pages/DesignEditor'))
 const VideoEditor = lazy(() => import('../pages/VideoEditor'))
 const Planner = lazy(() => import('../pages/Planner'))
 const Captions = lazy(() => import('../pages/Captions'))
+const Analytics = lazy(() => import('../pages/Analytics'))
 
 /** Plan reminders work on every screen, editors included. */
 function Reminders() {
@@ -72,6 +73,7 @@ export default function App() {
                   <Route path="/studio" element={<DesignStudio />} />
                   <Route path="/planner" element={<Planner />} />
                   <Route path="/captions" element={<Captions />} />
+                  <Route path="/analytics" element={<Analytics />} />
                   <Route path="/products" element={<Products />} />
                   <Route path="/assets" element={<BrandAssets />} />
                   <Route path="/settings" element={<Settings />} />

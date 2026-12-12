@@ -44,6 +44,8 @@ export default function Home() {
       videos: await db.videoProjects.count(),
       plans: await db.plans.toArray(),
       templatePrefs: await getTemplatePrefs(),
+      lastBackupAt: ((await db.settings.get('lastBackupAt'))?.value as number | undefined) ?? null,
+      lastChange: Math.max(0, ...products.map((p) => p.updatedAt ?? p.createdAt), (await db.designs.orderBy('updatedAt').last())?.updatedAt ?? 0),
     }
   }, [])
 
@@ -64,6 +66,12 @@ export default function Home() {
 
   return (
     <div className="space-y-7">
+      {data && data.lastChange > 0 && (data.lastBackupAt == null || (Date.now() - data.lastBackupAt > 7 * 864e5 && data.lastChange > data.lastBackupAt)) && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-butter-light px-4 py-3 text-[0.88rem] text-[#7a6224]">
+          <span className="flex-1">{data.lastBackupAt == null ? 'Your work is only saved in this browser and has never been backed up.' : `Last backup was ${Math.floor((Date.now() - data.lastBackupAt) / 864e5)} days ago and you have made changes since.`}</span>
+          <Link to="/settings" className="font-display text-cocoa-deep underline-offset-2 hover:underline">Download a backup</Link>
+        </div>
+      )}
       {/* Welcome */}
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-petal via-paper to-lavender-light px-6 py-7 shadow-soft ring-1 ring-cocoa/10 sm:px-9 sm:py-9">
         <Decor id="sparkle" className="absolute left-[46%] top-5 hidden size-5 sm:block" />
