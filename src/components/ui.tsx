@@ -203,7 +203,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
   if (!open) return null
   const w = { sm: 'sm:max-w-md', md: 'sm:max-w-xl', lg: 'sm:max-w-3xl', xl: 'sm:max-w-5xl' }[size]
   return (
-    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/35 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className={`pop-in flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[2rem] bg-paper shadow-lift sm:rounded-[2rem] ${w}`}>
         <div className="flex items-center justify-between gap-3 border-b border-cocoa/10 px-5 py-3.5 sm:px-6">

@@ -13,7 +13,7 @@ import { FormatPicker, type ResizeTarget } from '../design/editor/ResizeDialog'
 import { FORMATS, formatLabel, getFormat } from '../design/formats'
 import { activeBrandStyle, deleteCustomTemplate, deleteDesign, duplicateBuiltIn, duplicateDesign, getTemplatePrefs, toggleTemplateFavorite } from '../design/store'
 import { startDesign } from '../design/start'
-import { useBlobUrl, useTemplateThumb } from '../design/templateThumbs'
+import { useBlobUrl, useInView, useTemplateThumb } from '../design/templateThumbs'
 import { COLLECTIONS, TEMPLATES, TEMPLATE_CATEGORIES, templateSlideCount, type TemplateDef } from '../design/templates'
 import type { CustomTemplate, Design, DesignStatus } from '../design/types'
 import { NewVideoDialog, VideoList } from '../video/ui/VideoList'
@@ -70,12 +70,13 @@ export default function DesignStudio() {
 
 /* ───────────── Template gallery ───────────── */
 
-function TemplateCard({ t, formatId, favorite, onOpen, onFavorite }: { t: TemplateDef; formatId: string; favorite: boolean; onOpen: () => void; onFavorite: () => void }) {
-  const style = useLiveQuery(async () => (await activeBrandStyle()) ?? null, [])
-  const url = useTemplateThumb(style === undefined ? null : t, formatId, style ?? undefined)
+function TemplateCard({ t, formatId, style, favorite, onOpen, onFavorite }: { t: TemplateDef; formatId: string; style: BrandStyle | null | undefined; favorite: boolean; onOpen: () => void; onFavorite: () => void }) {
+  // Previews are drawn only once the card scrolls near the screen.
+  const [box, seen] = useInView<HTMLDivElement>()
+  const url = useTemplateThumb(style === undefined || !seen ? null : t, formatId, style ?? undefined)
   const f = getFormat(formatId)!
   return (
-    <div className="group relative">
+    <div ref={box} className="group relative">
       <button type="button" onClick={onOpen} className="block w-full overflow-hidden rounded-2xl bg-paper text-left shadow-soft ring-1 ring-cocoa/10 transition hover:-translate-y-0.5 hover:shadow-lift">
         <div className="bg-cream" style={{ aspectRatio: `${f.width}/${f.height}` }}>
           {url ? <img src={url} alt={`${t.name} template preview`} className="size-full object-cover" loading="lazy" /> : <div className="skeleton size-full" />}
@@ -108,6 +109,7 @@ function TemplateGallery({ start, busy }: { start: (o: Parameters<typeof startDe
   const set = (k: string, v: string) => setParams((p) => { if (v === 'all') p.delete(k); else p.set(k, v); return p }, { replace: true })
   const [favOnly, setFavOnly] = useState(false)
   const prefs = useLiveQuery(() => getTemplatePrefs(), []) ?? { favorites: [], uses: {} }
+  const galleryStyle = useLiveQuery(async () => (await activeBrandStyle()) ?? null, [])
   const [open, setOpen] = useState<TemplateDef | null>(() => TEMPLATES.find((t) => t.id === params.get('template')) ?? null)
   const nq = normalize(q.trim())
 
@@ -123,7 +125,7 @@ function TemplateGallery({ start, busy }: { start: (o: Parameters<typeof startDe
   const filtered = cat !== 'all' || col !== 'all' || favOnly || !!nq || kind !== 'all'
 
   const grid = formatId === 'feed-landscape' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
-  const card = (t: TemplateDef) => <TemplateCard key={t.id} t={t} formatId={formatId} favorite={prefs.favorites.includes(t.id)} onOpen={() => setOpen(t)} onFavorite={() => toggleTemplateFavorite(t.id)} />
+  const card = (t: TemplateDef) => <TemplateCard key={t.id} t={t} formatId={formatId} style={galleryStyle} favorite={prefs.favorites.includes(t.id)} onOpen={() => setOpen(t)} onFavorite={() => toggleTemplateFavorite(t.id)} />
 
   return (
     <div className="space-y-5">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BrandStyle } from '../db/types'
 import { renderThumb } from './render'
 import { pagesFromTemplate } from './store'
@@ -20,6 +20,8 @@ export function templateThumb(t: TemplateDef, formatId: string, style?: BrandSty
   let p = cache.get(k)
   if (!p) {
     p = (queue = queue.then(async () => {
+      // Give taps and scrolling a turn between previews.
+      await idle()
       try {
         const { pages, width, height } = await pagesFromTemplate(t, formatId, style)
         const blob = await renderThumb(pages[Math.min(page, pages.length - 1)], width, height, maxSide)
@@ -31,6 +33,23 @@ export function templateThumb(t: TemplateDef, formatId: string, style?: BrandSty
     cache.set(k, p)
   }
   return p
+}
+
+const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))
+
+/** True once the element has come within a screen of the viewport (stays true). */
+export function useInView<T extends Element>(margin = '400px') {
+  const ref = useRef<T>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return
+    if (!('IntersectionObserver' in window)) { setSeen(true); return }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect() } }, { rootMargin: margin })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen, margin])
+  return [ref, seen] as const
 }
 
 export function useTemplateThumb(t: TemplateDef | null | undefined, formatId: string, style?: BrandStyle, maxSide = 420, page = 0) {

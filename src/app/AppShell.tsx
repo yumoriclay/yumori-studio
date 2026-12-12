@@ -57,14 +57,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 border-b border-cocoa/10 bg-cream/90 px-4 py-2.5 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-cocoa/10 bg-cream px-4 py-2.5 lg:hidden">
         <Brand compact />
       </header>
 
       <main className="mx-auto w-full max-w-[84rem] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9">{children}</main>
 
       {/* Mobile bottom navigation */}
-      <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-cocoa/10 bg-paper/95 backdrop-blur lg:hidden">
+      <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-cocoa/10 bg-paper lg:hidden">
         <div className="mx-auto flex max-w-lg justify-around px-2 pt-1.5">
           {bottom.map((n) => (
             <NavLink key={n.path} to={n.path} end={n.path === '/'}

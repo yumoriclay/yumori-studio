@@ -12,8 +12,10 @@ export default defineConfig({
       includeAssets: ['favicon.png', 'brand/*.webp', 'characters/*.webp'],
       workbox: {
         // The website catalog snapshot is only fetched on demand (Settings → Import), never precached.
-        globIgnores: ['catalog/**', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*'],
+        globIgnores: ['catalog/**', '**/mediabunny*', '**/src-*.js', '**/*cyrillic*', '**/*hebrew*', '**/*greek*', '**/*vietnamese*'],
         globPatterns: ['**/*.{js,css,html,webp,png,svg,woff2}'],
+        // The video engine is not downloaded up front; it is cached the first time the video editor opens.
+        runtimeCaching: [{ urlPattern: /\/assets\/.*\.js$/, handler: 'CacheFirst', options: { cacheName: 'yumori-lazy-js', expiration: { maxEntries: 30 } } }],
       },
       manifest: {
         name: 'YUMORI STUDIO',
